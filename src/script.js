@@ -1004,13 +1004,14 @@ const init = () => {
   gsap.set([...panels.slice(1), ...bgs.slice(1)], { autoAlpha: 0 });
 
   // Bend the interface with the tube where the browser handles SVG filters well:
-  // desktop Chromium. Elsewhere it stays flat (scanlines and glow still apply).
+  // desktop Chromium and Firefox. Elsewhere it stays flat (scanlines and glow still apply).
   // Test mode: add ?curva (or ?curve) to the address to force it in any browser,
   // with a small frame-rate readout to judge whether it stays smooth.
   const ua = navigator.userAgent;
   const params = new URLSearchParams(location.search);
   const forceCurve = params.has('curva') || params.has('curve');
-  const canCurveUi = forceCurve || (/Chrome\/\d+/.test(ua) && !/Mobile|Android/.test(ua) && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+  const curveEngine = /Chrome\/\d+|Firefox\/\d+/.test(ua); // Chromium and Firefox hold 60 fps with it
+  const canCurveUi = forceCurve || (curveEngine && !/Mobile|Android/.test(ua) && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
   if (canCurveUi) {
     try { initUiCurve($('#ui-layer'), CURVE); } catch (e) { console.warn('Interface curvature unavailable', e); }
   }

@@ -6,7 +6,7 @@ Static portfolio site served by GitHub Pages from the `main` branch. No build st
 
 - `index.html` – page markup
 - `src/script.js` – interactions, translations (en / es) and project texts
-- `src/crt.js` – CRT look: WebGL renderer for the background videos (fish-eye, tube corners, vignette, RGB fringe) and `initUiCurve`, which bends the interface layer with the same formula (SVG displacement filter, desktop Chromium only); plain video / flat interface as fallbacks
+- `src/crt.js` – CRT look: WebGL renderer for the background videos (fish-eye, tube corners, vignette, RGB fringe) and `initUiCurve`, which bends the interface layer with the same formula (SVG displacement filter, desktop Chromium and Firefox; add `?curva` to the address to force it anywhere, with a frame-rate readout); plain video / flat interface as fallbacks
 - `src/data.js` – project galleries, years, tools, Behance links and client list
 - `src/style.css` – custom styles: motion and CRT variables, layers, hover effects, cursor
 - `src/tailwind.css` – compiled Tailwind utilities (generated, do not edit by hand)
