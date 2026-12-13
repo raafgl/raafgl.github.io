@@ -760,3 +760,19 @@ footer.fixed {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Frame-rate readout, only in the ?curva test mode */
+.fps-meter {
+  position: fixed;
+  left: 50%;
+  top: 92px;
+  transform: translateX(-50%);
+  z-index: 10000;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #000;
+  background: var(--color-brand-orange-light);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}

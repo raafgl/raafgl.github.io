@@ -523,6 +523,30 @@ const dimBg = (tl, video, on, at, duration) => {
   }, at);
 };
 
+// Frame-rate readout for the ?curva test mode: average fps over the last second
+// and how many frames took longer than 50 ms (visible stutters) since loading.
+function initFpsMeter() {
+  const meter = document.createElement('div');
+  meter.className = 'fps-meter font-sans lowercase';
+  meter.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(meter);
+  let frames = 0, stutters = 0, last = performance.now(), windowStart = last;
+  const tick = (now) => {
+    const dt = now - last;
+    last = now;
+    frames++;
+    if (dt > 50 && !document.hidden) stutters++;
+    if (now - windowStart >= 1000) {
+      const fps = Math.round((frames * 1000) / (now - windowStart));
+      meter.textContent = `.curva test · ${fps} fps · ${stutters} tirones`;
+      frames = 0;
+      windowStart = now;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 const finishProjectTl = (cat) => {
   const first = projectTl[cat];
   if (!first) return;
@@ -981,11 +1005,16 @@ const init = () => {
 
   // Bend the interface with the tube where the browser handles SVG filters well:
   // desktop Chromium. Elsewhere it stays flat (scanlines and glow still apply).
+  // Test mode: add ?curva (or ?curve) to the address to force it in any browser,
+  // with a small frame-rate readout to judge whether it stays smooth.
   const ua = navigator.userAgent;
-  const canCurveUi = /Chrome\/\d+/.test(ua) && !/Mobile|Android/.test(ua) && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const params = new URLSearchParams(location.search);
+  const forceCurve = params.has('curva') || params.has('curve');
+  const canCurveUi = forceCurve || (/Chrome\/\d+/.test(ua) && !/Mobile|Android/.test(ua) && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
   if (canCurveUi) {
     try { initUiCurve($('#ui-layer'), CURVE); } catch (e) { console.warn('Interface curvature unavailable', e); }
   }
+  if (forceCurve) initFpsMeter();
   applyLanguage(currentLang);
   initTicker();
   initPanelControls();
