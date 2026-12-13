@@ -1,8 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;850;900&display=swap');
-
 :root {
   --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
 
   /* Raw Brutalist Colors matching Kinetic Noir Theme with User Custom Specs */
   --color-brand-surface: #191919;
@@ -10,10 +7,8 @@
   --color-brand-orange: #D93300;
   --color-brand-orange-hover: #BF2D00;
   --color-brand-orange-light: #FCFCE8;
-  --color-brand-secondary: #FCFCE8;
   --color-brand-text: #FCFCE8;
   --color-brand-text-muted: #A3A395;
-  --color-brand-outline: #D93300;
 }
 
 html {
@@ -116,11 +111,6 @@ body {
   pointer-events: none;
 }
 
-/* Section background standard */
-.section-bg {
-  display: block;
-}
-
 /* Custom animation durations */
 @keyframes fadeInUp {
   from {
@@ -161,49 +151,10 @@ body {
   border-radius: 2px;
 }
 
-/* User-requested focus elements to place specifically over the CRT effect */
-nav:nth-of-type(1) > button#branding-logo:nth-of-type(1) > img:nth-of-type(1) {
-  position: relative;
-  z-index: 60 !important;
-}
-
-nav:nth-of-type(1) > div:nth-of-type(1) > button#nav-branding:nth-of-type(1) {
-  position: relative;
-  z-index: 60 !important;
-}
-
-nav:nth-of-type(1) > div:nth-of-type(1) > button#nav-interface:nth-of-type(2) {
-  position: relative;
-  z-index: 60 !important;
-}
-
-nav:nth-of-type(1) > div:nth-of-type(1) > button#nav-print:nth-of-type(3) {
-  position: relative;
-  z-index: 60 !important;
-}
-
-nav:nth-of-type(1) > div:nth-of-type(1) > button#nav-worked-for:nth-of-type(4) {
-  position: relative;
-  z-index: 60 !important;
-}
-
-main#scroll-container:nth-of-type(1) > section:nth-of-type(1) > div:nth-of-type(3) > div#hero-title-container:nth-of-type(1) > div#hero-title-slider:nth-of-type(1) > div:nth-of-type(4) {
-  position: relative;
-  z-index: 60 !important;
-}
-
-main#scroll-container:nth-of-type(1) > section:nth-of-type(1) > div:nth-of-type(3) > p:nth-of-type(1) {
-  position: relative;
-  z-index: 60 !important;
-  max-width: 100%;
-  font-size: 18px !important;
-}
-
+/* Project list titles */
 h3 {
   font-size: 18px !important;
 }
-
-
 
 /* 
  * Interactive Spotlight Overlay for backgrounds 
@@ -226,10 +177,6 @@ h3 {
     rgba(0, 0, 0, 0.7) 100%
   );
   will-change: mask-image, -webkit-mask-image;
-}
-
-main#scroll-container:nth-of-type(1) > section:nth-of-type(1) > div:nth-of-type(2) > p:nth-of-type(1) {
-  font-size: 18px !important;
 }
 
 /* Safe areas, mobile header/footer heights and vertical centering */
@@ -296,8 +243,7 @@ footer.fixed {
   }
 
   /* Adjust description paragraph font and alignment */
-  .scroll-section p[data-i18n="hero.desc"],
-  main#scroll-container:nth-of-type(1) > section:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2) > p:nth-of-type(1) {
+  .scroll-section p[data-i18n="hero.desc"] {
     font-size: 15px !important;
     line-height: 1.5 !important;
   }
