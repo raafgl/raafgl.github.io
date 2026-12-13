@@ -35,49 +35,11 @@
       setTimeout(function () { var l = document.getElementById('loader'); if (l && !window.__introDone) l.remove(); }, 10000);
     </script>
 
+    <!-- CRT tube frame: rounded dark corners and edge shading over the whole screen -->
+    <div id="crt-frame" aria-hidden="true"></div>
+
     <!-- Custom cursor (inverts what is under it) -->
     <div id="custom-cursor" aria-hidden="true"></div>
-
-    <!-- Top navigation -->
-    <nav id="top-nav" class="fixed top-0 left-0 w-full bg-transparent grid grid-cols-3 md:grid-cols-5 items-center px-4 sm:px-6 md:px-12 py-6 font-sans text-sm z-50 text-white gap-4 md:gap-x-4">
-
-      <!-- Col 1: Mobile menu toggle / Desktop .branding -->
-      <div class="flex items-center justify-start self-center">
-        <button onclick="toggleMobileMenu()" class="nav-intro md:hidden text-white hover:text-brand-orange bg-transparent border-0 focus:outline-none transition-colors flex items-center justify-center p-1" id="mobile-menu-btn" aria-label="menu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
-        <button onclick="goToSection(1)" id="nav-branding" data-i18n="nav.branding" data-roll
-          class="nav-intro hidden md:block nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-zinc-400 text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.branding</button>
-      </div>
-
-      <!-- Col 2: .ui/ux -->
-      <div class="hidden md:flex items-center justify-start self-center">
-        <button onclick="goToSection(2)" id="nav-interface" data-i18n="nav.interface" data-roll
-          class="nav-intro nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-zinc-400 text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.ui/ux</button>
-      </div>
-
-      <!-- Col 3: Logo -->
-      <div class="flex items-center justify-center self-center w-full">
-        <button onclick="goToSection(0); closeMobileMenu()" class="nav-intro py-1.5 flex items-center justify-center bg-transparent border-0 shrink-0 mx-auto" id="branding-logo" aria-label="home">
-          <img src="raf-logo-1.png" alt="raf-logo-1" class="h-[20px] md:h-[24px] w-auto object-contain block mx-auto" />
-        </button>
-      </div>
-
-      <!-- Col 4: .print -->
-      <div class="hidden md:flex items-center justify-end self-center">
-        <button onclick="goToSection(3)" id="nav-print" data-i18n="nav.print" data-roll
-          class="nav-intro nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-zinc-400 text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.print</button>
-      </div>
-
-      <!-- Col 5: Mobile language toggle / Desktop .worked for -->
-      <div class="flex items-center justify-end self-center">
-        <div class="nav-intro md:hidden flex items-center gap-1.5 font-sans text-sm font-bold lowercase">
-          <button onclick="changeLanguage('en')" data-lang="en" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 1;">en</button>
-          <span style="color: #fcfce8; opacity: 0.5;">/</span>
-          <button onclick="changeLanguage('es')" data-lang="es" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 0.5;">es</button>
-        </div>
-        <button onclick="goToSection(4)" id="nav-worked-for" data-i18n="nav.worked_for" data-roll
-          class="nav-intro hidden md:block nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-zinc-400 text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.worked for</button>
-      </div>
-    </nav>
 
     <!-- Mobile navigation overlay -->
     <div id="mobile-menu-overlay" class="fixed inset-0 w-full h-[100dvh] bg-brand-surface/[0.98] backdrop-blur-md z-[60] hidden flex-col justify-between font-sans text-xl">
@@ -116,145 +78,200 @@
       <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/80 to-[#131313]/95"></div>
     </div>
 
-    <!-- Full-screen panels, changed by wheel / swipe / keys / nav -->
-    <main id="stage" class="z-10 w-full">
-
-      <!-- PANEL 1: welcome -->
-      <section class="panel px-6 md:px-12" id="section-welcome">
-        <div class="section-bg spotlight-mask absolute inset-0 pointer-events-none -z-20 overflow-hidden">
-          <video id="video-welcome" src="./assets/raf-home-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" autoplay loop muted playsinline></video>
-        </div>
-
-        <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16">
-          <div id="hero-heading-wrapper" class="flex flex-col items-start justify-end lg:col-span-2 m-0 relative">
-            <div class="h-[60px] sm:h-[72px] md:h-[96px] overflow-hidden relative shrink-0 w-full" id="hero-title-container">
-              <div data-i18n="hero.ticker0" class="ticker-word is-current absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0">.visual</div>
-              <div data-i18n="hero.ticker1" class="ticker-word absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0">.branding</div>
-              <div data-i18n="hero.ticker2" class="ticker-word absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0">.ui/ux</div>
-              <div data-i18n="hero.ticker3" class="ticker-word absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0">.print</div>
-            </div>
-            <h1 data-i18n="hero.designer" data-split class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0 break-words">designer</h1>
-          </div>
-
-          <div class="lg:col-span-3 flex items-center">
-            <p data-i18n="hero.desc" data-split class="font-sans text-[16px] md:text-[22px] text-brand-text-muted lowercase leading-relaxed m-0">
-              spain-based graphic designer with +10 years of experience. work in advertising for +3 years with both national and international clients.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- PANEL 2: .branding design -->
-      <section class="panel px-6 md:px-12" id="section-branding">
-        <div class="section-bg spotlight-mask absolute inset-0 pointer-events-none -z-20 overflow-hidden">
-          <video id="video-branding" data-src="./assets/raf-branding-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" loop muted playsinline preload="none"></video>
-        </div>
-        <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16">
-          <div class="lg:col-span-2 flex flex-col items-start justify-end shrink-0 m-0">
-            <div id="heading-wrapper-branding" class="w-full">
-              <h1 class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight text-brand-text m-0 leading-none break-words flex flex-col items-start" id="heading-branding">
-                <span data-i18n="section.branding.line1" data-split>.branding</span>
-                <span data-i18n="section.branding.line2" data-split>design</span>
-              </h1>
-            </div>
-          </div>
-          <div class="lg:col-span-3 m-0 relative" id="pane-container-branding">
-            <div id="branding-list-view" class="flex flex-col gap-1.5" data-list>
-              <div class="flex flex-col gap-1.5" id="branding-grid"></div>
-            </div>
-            <div id="branding-detail-view" class="detail-view hidden flex flex-col gap-5 sm:gap-6 max-h-[calc(100dvh-160px)] overflow-y-auto pr-1 scrollbar-thin"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- PANEL 3: .ui/ux design -->
-      <section class="panel px-6 md:px-12" id="section-interface">
-        <div class="section-bg spotlight-mask absolute inset-0 pointer-events-none -z-20 overflow-hidden">
-          <video id="video-interface" data-src="./assets/raf-ui-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" loop muted playsinline preload="none"></video>
-        </div>
-        <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16">
-          <div class="lg:col-span-2 flex flex-col items-start justify-end shrink-0 m-0">
-            <div id="heading-wrapper-interface" class="w-full">
-              <h1 class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight text-brand-text m-0 leading-none break-words flex flex-col items-start" id="heading-interface">
-                <span data-i18n="section.interface.line1" data-split>.ui/ux</span>
-                <span data-i18n="section.interface.line2" data-split>design</span>
-              </h1>
-            </div>
-          </div>
-          <div class="lg:col-span-3 m-0 relative" id="pane-container-interface">
-            <div id="interface-list-view" class="flex flex-col gap-1.5" data-list>
-              <div class="flex flex-col gap-1.5" id="interface-grid"></div>
-            </div>
-            <div id="interface-detail-view" class="detail-view hidden flex flex-col gap-5 sm:gap-6 max-h-[calc(100dvh-160px)] overflow-y-auto pr-1 scrollbar-thin"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- PANEL 4: .print design -->
-      <section class="panel px-6 md:px-12" id="section-print">
-        <div class="section-bg spotlight-mask absolute inset-0 pointer-events-none -z-20 overflow-hidden">
-          <video id="video-print" data-src="./assets/raf-print-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" loop muted playsinline preload="none"></video>
-        </div>
-        <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16">
-          <div class="lg:col-span-2 flex flex-col items-start justify-end shrink-0 m-0">
-            <div id="heading-wrapper-print" class="w-full">
-              <h1 class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight text-brand-text m-0 leading-none break-words flex flex-col items-start" id="heading-print">
-                <span data-i18n="section.print.line1" data-split>.print</span>
-                <span data-i18n="section.print.line2" data-split>design</span>
-              </h1>
-            </div>
-          </div>
-          <div class="lg:col-span-3 m-0 relative" id="pane-container-print">
-            <div id="print-list-view" class="flex flex-col gap-1.5" data-list>
-              <div class="flex flex-col gap-1.5" id="print-grid"></div>
-            </div>
-            <div id="print-detail-view" class="detail-view hidden flex flex-col gap-5 sm:gap-6 max-h-[calc(100dvh-160px)] overflow-y-auto pr-1 scrollbar-thin"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- PANEL 5: .worked for -->
-      <section class="panel px-6 md:px-12" id="section-worked-for">
-        <div class="section-bg spotlight-mask absolute inset-0 pointer-events-none -z-20 overflow-hidden">
-          <video id="video-worked-for" data-src="./assets/raf-home-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" loop muted playsinline preload="none"></video>
-        </div>
-        <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16 mt-12">
-          <div class="lg:col-span-2 flex items-center shrink-0 m-0">
-            <h1 data-i18n="section.worked_for" data-split class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight text-brand-text leading-none m-0 break-words">.worked for</h1>
-          </div>
-          <div class="flex flex-wrap gap-2 md:gap-3 font-sans text-brand-text-muted lowercase lg:col-span-3 m-0" id="worked-for-grid"></div>
-        </div>
-      </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer id="site-footer" class="fixed bottom-0 left-0 w-full bg-brand-orange grid grid-cols-3 md:grid-cols-5 items-center px-4 sm:px-6 md:px-12 py-2.5 z-40 text-brand-orange-light font-sans text-xs sm:text-sm md:text-base gap-4 md:gap-x-4">
-      <div class="hidden md:flex items-center justify-start self-center">
-        <div class="flex items-center gap-1.5 font-sans text-sm md:text-base font-bold lowercase px-2 md:px-0 lg:px-2">
-          <button onclick="changeLanguage('en')" data-lang="en" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 1;">en</button>
-          <span style="color: #fcfce8; opacity: 0.5;">/</span>
-          <button onclick="changeLanguage('es')" data-lang="es" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 0.5;">es</button>
-        </div>
+    <!-- Background videos (drawn through the CRT renderer). One layer per panel, same order. -->
+    <div id="bg-stage" aria-hidden="true">
+      <div class="section-bg panel-bg" id="bg-welcome">
+        <video id="video-welcome" src="./assets/raf-home-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" autoplay loop muted playsinline></video>
       </div>
-      <div class="flex items-center justify-start self-center">
-        <a href="./Rafael_Guerra_Lazaro_CV.pdf" download="Rafael_Guerra_Lazaro_CV.pdf" target="_blank" rel="noopener noreferrer" data-i18n="footer.curriculum" data-roll
-          class="foot-link fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-brand-orange-light bg-transparent border-0 font-bold lowercase tracking-wider whitespace-nowrap inline-block">.curriculum</a>
+      <div class="section-bg panel-bg" id="bg-branding">
+        <video id="video-branding" data-src="./assets/raf-branding-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" loop muted playsinline preload="none"></video>
       </div>
-      <div class="hidden md:block"></div>
-      <div class="flex items-center justify-end self-center">
-        <a href="mailto:guerralazarorafael@gmail.com" data-i18n="footer.mail" data-roll
-          class="foot-link fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-brand-orange-light lowercase tracking-wider font-bold whitespace-nowrap block">.mail</a>
+      <div class="section-bg panel-bg" id="bg-interface">
+        <video id="video-interface" data-src="./assets/raf-ui-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" loop muted playsinline preload="none"></video>
       </div>
-      <div class="flex items-center justify-end self-center">
-        <a href="https://be.net/rafgl" target="_blank" rel="noopener noreferrer" id="behance-link" data-i18n="footer.behance" data-roll
-          class="foot-link fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-brand-orange-light lowercase tracking-wider font-bold whitespace-nowrap block">.behance</a>
+      <div class="section-bg panel-bg" id="bg-print">
+        <video id="video-print" data-src="./assets/raf-print-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" loop muted playsinline preload="none"></video>
       </div>
-    </footer>
+      <div class="section-bg panel-bg" id="bg-worked-for">
+        <video id="video-worked-for" data-src="./assets/raf-home-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" loop muted playsinline preload="none"></video>
+      </div>
+    </div>
 
-    <!-- Section progress bar -->
-    <div class="fixed right-0 top-0 bottom-0 w-[3px] bg-white/5 z-50 overflow-hidden m-0 p-0" id="scroll-track">
-      <div id="scroll-indicator" class="bg-brand-orange w-full rounded-full" style="height: 20%;"></div>
+    <!-- Interface layer: navigation, panels, footer. Curved as one piece where supported. -->
+    <div id="ui-layer">
+
+      <!-- Top navigation -->
+      <nav id="top-nav" class="fixed top-0 left-0 w-full bg-transparent grid grid-cols-3 md:grid-cols-5 items-center px-4 sm:px-6 md:px-12 py-6 font-sans text-sm z-50 text-white gap-4 md:gap-x-4">
+
+        <!-- Col 1: Mobile menu toggle / Desktop .branding -->
+        <div class="flex items-center justify-start self-center">
+          <button onclick="toggleMobileMenu()" class="nav-intro md:hidden text-white hover:text-brand-orange bg-transparent border-0 focus:outline-none transition-colors flex items-center justify-center p-1" id="mobile-menu-btn" aria-label="menu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+          <button onclick="goToSection(1)" id="nav-branding" data-i18n="nav.branding" data-roll
+            class="nav-intro hidden md:block nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-zinc-400 text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.branding</button>
+        </div>
+
+        <!-- Col 2: .ui/ux -->
+        <div class="hidden md:flex items-center justify-start self-center">
+          <button onclick="goToSection(2)" id="nav-interface" data-i18n="nav.interface" data-roll
+            class="nav-intro nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-zinc-400 text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.ui/ux</button>
+        </div>
+
+        <!-- Col 3: Logo -->
+        <div class="flex items-center justify-center self-center w-full">
+          <button onclick="goToSection(0); closeMobileMenu()" class="nav-intro py-1.5 flex items-center justify-center bg-transparent border-0 shrink-0 mx-auto" id="branding-logo" aria-label="home">
+            <img src="raf-logo-1.png" alt="raf-logo-1" class="h-[20px] md:h-[24px] w-auto object-contain block mx-auto" />
+          </button>
+        </div>
+
+        <!-- Col 4: .print -->
+        <div class="hidden md:flex items-center justify-end self-center">
+          <button onclick="goToSection(3)" id="nav-print" data-i18n="nav.print" data-roll
+            class="nav-intro nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-zinc-400 text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.print</button>
+        </div>
+
+        <!-- Col 5: Mobile language toggle / Desktop .worked for -->
+        <div class="flex items-center justify-end self-center">
+          <div class="nav-intro md:hidden flex items-center gap-1.5 font-sans text-sm font-bold lowercase">
+            <button onclick="changeLanguage('en')" data-lang="en" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 1;">en</button>
+            <span style="color: #fcfce8; opacity: 0.5;">/</span>
+            <button onclick="changeLanguage('es')" data-lang="es" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 0.5;">es</button>
+          </div>
+          <button onclick="goToSection(4)" id="nav-worked-for" data-i18n="nav.worked_for" data-roll
+            class="nav-intro hidden md:block nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-zinc-400 text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.worked for</button>
+        </div>
+      </nav>
+
+      <!-- Full-screen panels, changed by wheel / swipe / keys / nav -->
+      <main id="stage" class="z-10 w-full">
+
+        <!-- PANEL 1: welcome -->
+        <section class="panel px-6 md:px-12" id="section-welcome">
+
+          <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16">
+            <div id="hero-heading-wrapper" class="flex flex-col items-start justify-end lg:col-span-2 m-0 relative">
+              <div class="h-[60px] sm:h-[72px] md:h-[96px] overflow-hidden relative shrink-0 w-full" id="hero-title-container">
+                <div data-i18n="hero.ticker0" class="ticker-word is-current absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0">.visual</div>
+                <div data-i18n="hero.ticker1" class="ticker-word absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0">.branding</div>
+                <div data-i18n="hero.ticker2" class="ticker-word absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0">.ui/ux</div>
+                <div data-i18n="hero.ticker3" class="ticker-word absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0">.print</div>
+              </div>
+              <h1 data-i18n="hero.designer" data-split class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0 break-words">designer</h1>
+            </div>
+
+            <div class="lg:col-span-3 flex items-center">
+              <p data-i18n="hero.desc" data-split class="font-sans text-[16px] md:text-[22px] text-brand-text-muted lowercase leading-relaxed m-0">
+                spain-based graphic designer with +10 years of experience. work in advertising for +3 years with both national and international clients.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 2: .branding design -->
+        <section class="panel panel-index px-6 md:px-12" id="section-branding">
+          <!-- Full-bleed project carousel (filled when a project opens) -->
+          <div class="project-gallery" id="gallery-branding" data-reveal="gallery"></div>
+          <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16">
+            <div class="lg:col-span-2 flex flex-col items-start justify-end shrink-0 m-0">
+              <div id="heading-wrapper-branding" class="w-full">
+                <h1 class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight text-brand-text m-0 leading-none break-words flex flex-col items-start" id="heading-branding">
+                  <span data-i18n="section.branding.line1" data-split>.branding</span>
+                  <span data-i18n="section.branding.line2" data-split>design</span>
+                </h1>
+              </div>
+            </div>
+            <div class="lg:col-span-3 m-0 relative" id="pane-container-branding">
+              <div id="branding-list-view" class="flex flex-col gap-1.5" data-list>
+                <div class="flex flex-col gap-1.5" id="branding-grid"></div>
+              </div>
+              <div id="branding-detail-view" class="detail-view hidden flex flex-col gap-5 sm:gap-6 max-h-[calc(100dvh-160px)] overflow-y-auto pr-1 scrollbar-thin"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 3: .ui/ux design -->
+        <section class="panel panel-index px-6 md:px-12" id="section-interface">
+          <!-- Full-bleed project carousel (filled when a project opens) -->
+          <div class="project-gallery" id="gallery-interface" data-reveal="gallery"></div>
+          <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16">
+            <div class="lg:col-span-2 flex flex-col items-start justify-end shrink-0 m-0">
+              <div id="heading-wrapper-interface" class="w-full">
+                <h1 class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight text-brand-text m-0 leading-none break-words flex flex-col items-start" id="heading-interface">
+                  <span data-i18n="section.interface.line1" data-split>.ui/ux</span>
+                  <span data-i18n="section.interface.line2" data-split>design</span>
+                </h1>
+              </div>
+            </div>
+            <div class="lg:col-span-3 m-0 relative" id="pane-container-interface">
+              <div id="interface-list-view" class="flex flex-col gap-1.5" data-list>
+                <div class="flex flex-col gap-1.5" id="interface-grid"></div>
+              </div>
+              <div id="interface-detail-view" class="detail-view hidden flex flex-col gap-5 sm:gap-6 max-h-[calc(100dvh-160px)] overflow-y-auto pr-1 scrollbar-thin"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 4: .print design -->
+        <section class="panel panel-index px-6 md:px-12" id="section-print">
+          <!-- Full-bleed project carousel (filled when a project opens) -->
+          <div class="project-gallery" id="gallery-print" data-reveal="gallery"></div>
+          <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16">
+            <div class="lg:col-span-2 flex flex-col items-start justify-end shrink-0 m-0">
+              <div id="heading-wrapper-print" class="w-full">
+                <h1 class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight text-brand-text m-0 leading-none break-words flex flex-col items-start" id="heading-print">
+                  <span data-i18n="section.print.line1" data-split>.print</span>
+                  <span data-i18n="section.print.line2" data-split>design</span>
+                </h1>
+              </div>
+            </div>
+            <div class="lg:col-span-3 m-0 relative" id="pane-container-print">
+              <div id="print-list-view" class="flex flex-col gap-1.5" data-list>
+                <div class="flex flex-col gap-1.5" id="print-grid"></div>
+              </div>
+              <div id="print-detail-view" class="detail-view hidden flex flex-col gap-5 sm:gap-6 max-h-[calc(100dvh-160px)] overflow-y-auto pr-1 scrollbar-thin"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 5: .worked for -->
+        <section class="panel px-6 md:px-12" id="section-worked-for">
+          <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16 mt-12">
+            <div class="lg:col-span-2 flex items-center shrink-0 m-0">
+              <h1 data-i18n="section.worked_for" data-split class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight text-brand-text leading-none m-0 break-words">.worked for</h1>
+            </div>
+            <div class="client-block font-sans lowercase lg:col-span-3 m-0" id="worked-for-grid"></div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Footer -->
+      <footer id="site-footer" class="fixed bottom-0 left-0 w-full bg-brand-orange grid grid-cols-3 md:grid-cols-5 items-center px-4 sm:px-6 md:px-12 py-2.5 z-40 text-brand-orange-light font-sans text-xs sm:text-sm md:text-base gap-4 md:gap-x-4">
+        <div class="hidden md:flex items-center justify-start self-center">
+          <div class="flex items-center gap-1.5 font-sans text-sm md:text-base font-bold lowercase px-2 md:px-0 lg:px-2">
+            <button onclick="changeLanguage('en')" data-lang="en" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 1;">en</button>
+            <span style="color: #fcfce8; opacity: 0.5;">/</span>
+            <button onclick="changeLanguage('es')" data-lang="es" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 0.5;">es</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-start self-center">
+          <a href="./Rafael_Guerra_Lazaro_CV.pdf" download="Rafael_Guerra_Lazaro_CV.pdf" target="_blank" rel="noopener noreferrer" data-i18n="footer.curriculum" data-roll
+            class="foot-link fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-brand-orange-light bg-transparent border-0 font-bold lowercase whitespace-nowrap inline-block">.curriculum</a>
+        </div>
+        <div class="hidden md:block"></div>
+        <div class="flex items-center justify-end self-center">
+          <a href="mailto:guerralazarorafael@gmail.com" data-i18n="footer.mail" data-roll
+            class="foot-link fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-brand-orange-light lowercase font-bold whitespace-nowrap block">.mail</a>
+        </div>
+        <div class="flex items-center justify-end self-center">
+          <a href="https://be.net/rafgl" target="_blank" rel="noopener noreferrer" id="behance-link" data-i18n="footer.behance" data-roll
+            class="foot-link fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-brand-orange-light lowercase font-bold whitespace-nowrap block">.behance</a>
+        </div>
+      </footer>
+
+      <!-- Section progress bar -->
+      <div class="fixed right-0 top-0 bottom-0 w-[3px] bg-white/5 z-50 overflow-hidden m-0 p-0" id="scroll-track">
+        <div id="scroll-indicator" class="bg-brand-orange w-full rounded-full" style="height: 20%;"></div>
+      </div>
     </div>
 
     <!-- Animation library (GSAP, self-hosted) and site script -->

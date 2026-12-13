@@ -1,4 +1,5 @@
 import { PROJECTS, WORKED_FOR_BRANDS } from './data.js';
+import { initCRT, initUiCurve } from './crt.js';
 
 // ==========================================================================
 // MOTION SYSTEM
@@ -12,13 +13,38 @@ CustomEase.create('page', '.645,.045,.355,1');    // panels, wipes, things leavi
 CustomEase.create('reveal', '.22,1,.36,1');       // text & items arriving: long soft tail
 CustomEase.create('hoverIn', '.65,.05,.36,1');
 CustomEase.create('hoverOut', '.23,1,.32,1');
-CustomEase.create('fade', '.215,.61,.355,1');     // opacity
+CustomEase.create('fade', '.215,.61,.355,1');     // opacity arriving
+CustomEase.create('fadeOut', '.47,0,.745,.715');  // opacity leaving: holds, then fades
 
-const DUR = { fast: 0.4, base: 0.6, slow: 1.1 };
+const DUR = { fast: 0.4, base: 0.6, exit: 0.7, slow: 1.1 };
 const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPEED = REDUCED ? 12 : 1; // with "reduce motion" every sequence plays near-instantly
 const timeline = (vars) => gsap.timeline(vars).timeScale(SPEED);
 const LINE = 120; // % a masked line travels: a bit over 100 so descenders hide too
+
+// Anything arriving: the movement keeps the long soft tail of "reveal", while the
+// opacity uses the calmer "fade" curve, so small text never seems to pop in.
+// Anything leaving: the same language as arrive(), a little shorter (DUR.exit).
+// Movement uses the smooth in-out "page" curve; opacity holds and then fades, so
+// nothing blinks out. Masked lines (yPercent) just slide out of their mask.
+// Returns the time at which the last element has left.
+const leave = (tl, targets, at, { y = -20, yPercent, x, stagger = 0.05, duration = DUR.exit } = {}) => {
+  const list = gsap.utils.toArray(targets);
+  if (!list.length) return at;
+  const each = Math.min(stagger, 0.35 / Math.max(1, list.length - 1)); // long lists still leave in time
+  const masked = yPercent !== undefined;
+  const move = masked ? { yPercent } : x !== undefined ? { x } : { y };
+  tl.to(list, { ...move, duration, stagger: each, ease: 'page' }, at);
+  if (!masked) tl.to(list, { autoAlpha: 0, duration: duration * 0.85, stagger: each, ease: 'fadeOut' }, at + duration * 0.15);
+  return at + duration + each * (list.length - 1);
+};
+
+const arrive = (tl, targets, at, { y = 24, yPercent, stagger = 0.06, duration = 1 } = {}) => {
+  const move = yPercent !== undefined ? [{ yPercent }, { yPercent: 0 }] : [{ y }, { y: 0 }];
+  return tl
+    .fromTo(targets, move[0], { ...move[1], duration, stagger, ease: 'reveal' }, at)
+    .fromTo(targets, { autoAlpha: 0 }, { autoAlpha: 1, duration: duration * 0.75, stagger, ease: 'fade' }, at);
+};
 
 // ==========================================================================
 // TRANSLATIONS
@@ -46,11 +72,12 @@ const translations = {
     'footer.curriculum': '.curriculum',
     'footer.mail': '.mail',
     'footer.behance': '.behance',
-    'project.view_project': 'view project',
+    'project.view_project': '.view project',
     'project.timeline': '.timeline',
     'project.toolkit': '.toolkit',
     'project.behance': '.behance project',
     'project.back': '.back to projects',
+    'project.back_short': '.back',
 
     'project.torii-manga.title': '.torii manga',
     'project.torii-manga.subtitle': 'branding and visual identity',
@@ -93,11 +120,12 @@ const translations = {
     'footer.curriculum': '.currículum',
     'footer.mail': '.contacto',
     'footer.behance': '.behance',
-    'project.view_project': 'ver proyecto',
+    'project.view_project': '.ver proyecto',
     'project.timeline': '.cronología',
     'project.toolkit': '.herramientas',
     'project.behance': '.proyecto en behance',
     'project.back': '.volver a proyectos',
+    'project.back_short': '.volver',
 
     'project.torii-manga.title': '.torii manga',
     'project.torii-manga.subtitle': 'branding e identidad visual',
@@ -130,13 +158,19 @@ const t = (key) => translations[currentLang]?.[key] ?? translations.en[key] ?? k
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const visible = (els) => [...els].filter((el) => el.offsetParent !== null);
+// Elements currently inside the viewport horizontally (e.g. carousel images)
+const onScreen = (els) => visible(els).filter((el) => {
+  const r = el.getBoundingClientRect();
+  return r.right > 0 && r.left < window.innerWidth;
+});
 
 const icon = (paths, cls) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true">${paths}</svg>`;
 const ICONS = {
   menu: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
-  arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
+  arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  arrowUpRight: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>'
 };
 
 // Label that rolls up on hover (second copy is hidden from screen readers)
@@ -149,9 +183,11 @@ const roll = (text) => `<span class="roll-mask"><span class="roll"><span>${text}
 let fontsReady = false;
 const splits = new Map();
 
+// Split once. No autoSplit: it re-splits on any width change (e.g. a scrollbar
+// appearing), and the fresh lines would skip their entrance animation.
 const splitEl = (el) => {
   splits.get(el)?.revert();
-  splits.set(el, SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line', autoSplit: true }));
+  splits.set(el, SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line' }));
 };
 const unsplitEl = (el) => {
   splits.get(el)?.revert();
@@ -163,6 +199,19 @@ const splitWithin = (root) => {
 const forgetDetachedSplits = () => {
   for (const [el, s] of splits) if (!el.isConnected) { s.revert(); splits.delete(el); }
 };
+
+// Lines only need re-cutting when the window really changes width
+let splitWidth = window.innerWidth;
+let resplitTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resplitTimer);
+  resplitTimer = setTimeout(() => {
+    if (!fontsReady || window.innerWidth === splitWidth) return;
+    splitWidth = window.innerWidth;
+    forgetDetachedSplits();
+    [...splits.keys()].forEach(splitEl);
+  }, 250);
+});
 
 const translateContent = () => {
   $$('[data-i18n]').forEach((el) => {
@@ -195,10 +244,17 @@ let introDone = false;
 let menuOpen = false;
 let langSwitching = false;
 
+// Backgrounds live in their own layer (#bg-stage), one per panel, in the same order.
+// They are drawn through the CRT renderer (falls back to plain video).
+const bgs = $$('#bg-stage .section-bg');
+const IS_MOBILE = window.matchMedia('(max-width: 767px)').matches;
+const CURVE = IS_MOBILE ? 0.04 : 0.05; // tube curvature, shared by video and interface
+const crt = initCRT({ gsap, layers: bgs, curve: CURVE, fade: { duration: 0.9 / SPEED, ease: 'fade' } });
+
 const linesOf = (panel) => visible($$('.split-line, .ticker-word.is-current', panel));
 const itemsOf = (panel) => visible($$('[data-reveal]', panel));
-const bgOf = (panel) => $('.section-bg', panel);
-const videoOf = (panel) => $('video', panel);
+const bgOf = (panel) => bgs[panels.indexOf(panel)];
+const videoOf = (panel) => $('video', bgOf(panel));
 
 const loadVideo = (i) => {
   const v = panels[i] && videoOf(panels[i]);
@@ -228,8 +284,8 @@ function goTo(next, forcedDir) {
 
   const fromLines = linesOf(from);
   const fromItems = itemsOf(from);
-  gsap.set(to, { autoAlpha: 1, zIndex: 2 });
-  gsap.set(from, { zIndex: 1 });
+  gsap.set([to, bgOf(to)], { autoAlpha: 1, zIndex: 2 });
+  gsap.set([from, bgOf(from)], { zIndex: 1 });
   const toLines = linesOf(to);
   const toItems = itemsOf(to);
   gsap.set(toLines, { yPercent: LINE * dir });
@@ -238,11 +294,12 @@ function goTo(next, forcedDir) {
   // The old panel is fully covered once the wipe ends: clean it up and accept the
   // next move then, while the new text finishes its soft tail.
   const settle = () => {
-    gsap.set(from, { autoAlpha: 0, zIndex: 0 });
+    gsap.set([from, bgOf(from)], { autoAlpha: 0, zIndex: 0 });
     gsap.set(bgOf(from), { yPercent: 0 });
-    gsap.set(to, { zIndex: 1 });
+    gsap.set([to, bgOf(to)], { zIndex: 1 });
     videoOf(from)?.pause();
     [wrapIndex(next - 1), wrapIndex(next + 1)].forEach(loadVideo); // warm up the neighbours
+    PROJECTS.filter((p) => p.category === PANEL_CATEGORY[next]).forEach((p) => preloadProject(p.id, 2));
     animating = false;
     if (pending) {
       const { index, dir: queuedDir } = pending;
@@ -251,21 +308,22 @@ function goTo(next, forcedDir) {
     }
   };
 
-  timeline({ defaults: { ease: 'page', overwrite: 'auto' } })
+  const panelTl = timeline({ defaults: { ease: 'page', overwrite: 'auto' } });
+  panelTl
     // outgoing: text leaves through its mask, background drifts away
-    .to(fromLines, { yPercent: -LINE * dir, duration: 0.55, stagger: 0.04 }, 0)
-    .to(fromItems, { autoAlpha: 0, y: -24 * dir, duration: 0.45, stagger: 0.02, ease: 'fade' }, 0)
     .to(bgOf(from), { yPercent: -14 * dir, duration: DUR.slow }, 0)
     // incoming: background wipes in over it while its video settles
     .fromTo(bgOf(to),
       { clipPath: dir > 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)', yPercent: 0 },
       { clipPath: 'inset(0% 0% 0% 0%)', duration: DUR.slow }, 0)
-    .fromTo(videoOf(to), { scale: 1.25 }, { scale: 1, duration: 1.6, ease: 'reveal' }, 0)
+    .fromTo(crt.mediaOf(next), { scale: 1.25 }, { scale: 1, duration: 1.6, ease: 'reveal' }, 0)
     // incoming text rises while the old one is still finishing
     .to(toLines, { yPercent: 0, duration: DUR.slow, ease: 'reveal', stagger: 0.07 }, 0.45)
-    .to(toItems, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'reveal', stagger: 0.035 }, 0.6)
     .add(indicatorTween(prevIndex, next, dir), 0)
     .call(settle, null, DUR.slow);
+  leave(panelTl, fromLines, 0, { yPercent: -LINE * dir, stagger: 0.05 });
+  leave(panelTl, fromItems, 0, { y: -24 * dir, stagger: 0.03, duration: 0.6 });
+  arrive(panelTl, toItems, 0.6, { y: 30 * dir, stagger: Math.min(0.035, 0.7 / Math.max(1, toItems.length)), duration: 0.9 });
   return true;
 }
 
@@ -345,7 +403,7 @@ const initTicker = () => {
     out.classList.remove('is-current');
     inn.classList.add('is-current');
     timeline()
-      .to(out, { yPercent: -LINE, duration: 0.55, ease: 'page' }, 0)
+      .to(out, { yPercent: -LINE, duration: DUR.exit, ease: 'page' }, 0)
       .fromTo(inn, { yPercent: LINE }, { yPercent: 0, duration: DUR.slow, ease: 'reveal' }, 0.3);
   }, 3000);
 };
@@ -355,22 +413,38 @@ const initTicker = () => {
 // ==========================================================================
 const renderProjectsLists = () => {
   const viewLabel = t('project.view_project');
+  // Projects: full-width index rows (number, name, type, year, .view project).
+  // On narrow screens each row becomes compact: number, name, arrow, "type / year" below.
   ['branding', 'interface', 'print'].forEach((category) => {
-    $(`#${category}-grid`).innerHTML = PROJECTS.filter((p) => p.category === category).map((proj) => `
-      <div onclick="openInlineProject('${proj.id}')" data-project="${proj.id}" data-reveal role="button" tabindex="0"
-        class="proj-row fx-wipe fx-roll text-brand-text py-3 px-2 sm:px-4 rounded-sm flex flex-wrap sm:flex-nowrap justify-between items-baseline sm:items-center w-full gap-2">
-        <h3 class="font-sans text-xl md:text-2xl font-bold lowercase tracking-tight break-words max-w-full">${roll(t(`project.${proj.id}.title`))}</h3>
-        <span class="proj-cta inline-flex items-center gap-1 font-sans text-xs sm:text-sm uppercase tracking-wider text-brand-orange font-extrabold whitespace-nowrap">
-          ${viewLabel} ${icon(ICONS.arrowRight, 'w-3 h-3 sm:w-4 sm:h-4 inline')}
-        </span>
-      </div>
-    `).join('');
+    const projects = PROJECTS.filter((p) => p.category === category);
+    $(`#${category}-grid`).innerHTML = `
+      ${projects.map((proj, i) => `
+        <div onclick="openInlineProject('${proj.id}')" data-project="${proj.id}" data-reveal role="button" tabindex="0"
+          class="idx-row proj-row fx-wipe fx-roll">
+          <span class="idx-num">${String(i + 1).padStart(2, '0')}</span>
+          <h3 class="idx-name">${roll(t(`project.${proj.id}.title`))}</h3>
+          <span class="idx-meta">
+            <span class="idx-type">${t(`project.${proj.id}.subtitle`)}</span>
+            <span class="idx-year">${proj.year}</span>
+          </span>
+          <span class="proj-cta idx-cta"><span class="idx-cta-label">${viewLabel}</span> ${icon(ICONS.arrowRight, 'idx-arrow')}</span>
+        </div>
+      `).join('')}
+    `;
   });
 
-  $('#worked-for-grid').innerHTML = WORKED_FOR_BRANDS.map((brand) => `
-    <a href="${brand.url}" target="_blank" rel="noopener noreferrer" data-reveal
-      class="chip fx-wipe py-1 px-2.5 text-[14px] md:text-[16px] border border-white/10 rounded-sm font-bold block">${brand.name}</a>
-  `).join('');
+  // Clients: numbered list in columns (read top to bottom), same language as the projects
+  $('#worked-for-grid').innerHTML = `
+    <div class="client-list">
+      ${WORKED_FOR_BRANDS.map((brand, i) => `
+        <a href="${brand.url}" target="_blank" rel="noopener noreferrer" data-reveal class="client-row fx-wipe fx-roll">
+          <span class="client-num">${String(i + 1).padStart(2, '0')}</span>
+          <span class="client-name">${roll(brand.name)}</span>
+          ${icon(ICONS.arrowUpRight, 'client-arrow')}
+        </a>
+      `).join('')}
+    </div>
+  `;
 };
 
 // Enter / Space on a focused project row opens it
@@ -384,6 +458,44 @@ document.addEventListener('keydown', (e) => {
 }, true);
 
 // ==========================================================================
+// IMAGES: never pop in. Each one is revealed once it is decoded, keeping its
+// place in the stagger; project images are preloaded before they are needed.
+// ==========================================================================
+const revealImages = (imgs, { delay = 0, stagger = 0.06 } = {}) => {
+  const start = performance.now();
+  gsap.set(imgs, { autoAlpha: 0, x: 90 });
+  imgs.forEach((img, i) => {
+    const play = () => {
+      if (img.closest('[data-closing]')) return; // project is being closed: stay hidden
+      const wait = Math.max(0, delay + i * stagger - (performance.now() - start) / 1000);
+      gsap.to(img, { x: 0, duration: DUR.slow / SPEED, delay: wait / SPEED, ease: 'reveal' });
+      gsap.to(img, { autoAlpha: 1, duration: 0.8 / SPEED, delay: wait / SPEED, ease: 'fade' });
+    };
+    if (img.complete && img.naturalWidth) play();
+    else if (img.decode) img.decode().then(play, () => img.addEventListener('load', play, { once: true }));
+    else img.addEventListener('load', play, { once: true });
+  });
+};
+
+const preloaded = new Set();
+const preloadProject = (id, count = Infinity) => {
+  const proj = PROJECTS.find((p) => p.id === id);
+  proj?.gallery.slice(0, count).forEach((src) => {
+    if (preloaded.has(src)) return;
+    preloaded.add(src);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+  });
+};
+// Pointing at (or touching / focusing) a project row starts loading its gallery
+['pointerover', 'focusin'].forEach((evt) => document.addEventListener(evt, (e) => {
+  const row = e.target.closest?.('[data-project]');
+  if (row) preloadProject(row.dataset.project);
+}));
+const PANEL_CATEGORY = [null, 'branding', 'interface', 'print', null];
+
+// ==========================================================================
 // INLINE PROJECT VIEW: one interruptible sequence for open and for close
 // ==========================================================================
 const activeProjects = { branding: null, interface: null, print: null };
@@ -391,6 +503,8 @@ const projectTl = { branding: null, interface: null, print: null };
 const galleryCleanups = { branding: null, interface: null, print: null };
 
 const els = (cat) => ({
+  panel: $(`#section-${cat}`),
+  gallery: $(`#gallery-${cat}`),
   heading: $(`#heading-${cat}`),
   list: $(`#${cat}-list-view`),
   detail: $(`#${cat}-detail-view`),
@@ -398,6 +512,17 @@ const els = (cat) => ({
 });
 
 // Jump any running open/close sequence of this section to its end
+// Background dim (grey and dark behind an open project), tweened inside the project
+// timelines so the video changes colour in step with the text, never ahead of it.
+const dimBg = (tl, video, on, at, duration) => {
+  if (!video) return;
+  const state = video._dim || (video._dim = { v: video.classList.contains('is-dimmed') ? 1 : 0 });
+  tl.to(state, {
+    v: on ? 1 : 0, duration, ease: 'sine.inOut', overwrite: true, // gentle, no rush in the middle
+    onStart: () => video.classList.toggle('is-dimmed', on) // CSS fallback when WebGL is off
+  }, at);
+};
+
 const finishProjectTl = (cat) => {
   const first = projectTl[cat];
   if (!first) return;
@@ -440,23 +565,32 @@ window.openInlineProject = (id) => {
   finishProjectTl(cat);
   activeProjects[cat] = id;
 
-  const { heading, list, detail, video } = els(cat);
-  video?.classList.add('is-dimmed');
+  const { panel, gallery, heading, list, detail, video } = els(cat);
 
-  const tl = timeline({ defaults: { ease: 'page' } })
-    .to(visible($$('.split-line', heading)), { yPercent: -LINE, duration: 0.5, stagger: 0.05 }, 0)
-    .to(visible($$('[data-reveal]', list)), { autoAlpha: 0, y: -18, duration: 0.4, stagger: 0.04, ease: 'fade' }, 0)
-    .call(() => {
+  const tl = timeline({ defaults: { ease: 'page' } });
+  const openOutEnd = Math.max(
+    leave(tl, visible($$('.split-line', heading)), 0, { yPercent: -LINE, stagger: 0.07 }),
+    leave(tl, visible($$('[data-reveal]', list)), 0.05, { y: -20, stagger: 0.06, duration: 0.65 })
+  );
+  // Darkens while the list leaves, fully dark just as the project arrives
+  dimBg(tl, video, true, 0, Math.max(0.9, openOutEnd));
+  tl.call(() => {
       list.classList.add('hidden');
+      delete gallery.dataset.closing;
+      gallery.innerHTML = '';
+      gsap.set(gallery, { autoAlpha: 1, y: 0 });
+      panel.classList.add('has-project'); // carousel on top, text below
       detail.classList.remove('hidden');
       detail.scrollTop = 0;
       showProject(cat, proj);
-      projectTl[cat] = timeline({ defaults: { ease: 'reveal' } })
-        .fromTo($$('.split-line', heading), { yPercent: LINE }, { yPercent: 0, duration: 1, stagger: 0.07 }, 0)
-        .fromTo($$('.auto-gallery-track img', detail), { autoAlpha: 0, x: 90 }, { autoAlpha: 1, x: 0, duration: DUR.slow, stagger: 0.06 }, 0.05)
-        .fromTo($$('.split-line', detail), { yPercent: LINE }, { yPercent: 0, duration: 1, stagger: 0.04 }, 0.15)
-        .fromTo($$('[data-reveal=""]', detail), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.07 }, 0.3);
-    }, null, 0.48);
+      // Title first, then images, then the description line by line, then details and buttons
+      const tin = timeline({ defaults: { ease: 'reveal' } })
+        .fromTo($$('.split-line', heading), { yPercent: LINE }, { yPercent: 0, duration: DUR.slow, stagger: 0.08 }, 0);
+      arrive(tin, $$('.split-line', detail), 0.35, { yPercent: LINE, stagger: 0.09, duration: 1.2 });
+      arrive(tin, $$('[data-reveal=""]', detail), 0.7, { y: 24, stagger: 0.15, duration: 1 });
+      projectTl[cat] = tin;
+      revealImages($$('.auto-gallery-track img', gallery), { delay: 0.15 });
+    }, null, Math.max(0.5, openOutEnd - 0.08));
   projectTl[cat] = tl;
 };
 
@@ -465,26 +599,36 @@ window.closeInlineProject = (cat, instant = false) => {
   finishProjectTl(cat);
   activeProjects[cat] = null;
 
-  const { heading, list, detail, video } = els(cat);
-  video?.classList.remove('is-dimmed');
+  const { panel, gallery, heading, list, detail, video } = els(cat);
+  gallery.dataset.closing = '1';
+  gsap.killTweensOf($$('.auto-gallery-track img', gallery));
 
-  const tl = timeline({ defaults: { ease: 'page' } })
-    .to(visible($$('.split-line', heading)), { yPercent: -LINE, duration: 0.45, stagger: 0.04 }, 0)
-    .to(visible($$('.split-line', detail)), { yPercent: -LINE, duration: 0.4 }, 0)
-    .to(visible($$('.auto-gallery-track img, [data-reveal=""]', detail)), { autoAlpha: 0, y: -16, duration: 0.4, stagger: 0.015, ease: 'fade' }, 0)
-    .call(() => {
+  // Leaves in the reverse order it arrived: buttons and details, text, images, title
+  const tl = timeline({ defaults: { ease: 'page' } });
+  const closeOutEnd = Math.max(
+    leave(tl, visible($$('[data-reveal=""]', detail)).reverse(), 0, { y: -20, stagger: 0.08 }),
+    leave(tl, visible($$('.split-line', detail)).reverse(), 0.05, { yPercent: -LINE, stagger: 0.05 }),
+    leave(tl, onScreen($$('.auto-gallery-track img', gallery)), 0.1, { x: -60, stagger: 0.05 }),
+    leave(tl, visible($$('.split-line', heading)), 0.2, { yPercent: -LINE, stagger: 0.07 })
+  );
+  tl.call(() => {
       galleryCleanups[cat]?.();
       galleryCleanups[cat] = null;
       detail.classList.add('hidden');
       detail.innerHTML = '';
+      gallery.innerHTML = '';
+      panel.classList.remove('has-project');
       heading.innerHTML = sectionHeadingHTML(cat);
       list.classList.remove('hidden');
       splitWithin(heading);
       forgetDetachedSplits();
-      projectTl[cat] = timeline({ defaults: { ease: 'reveal' } })
-        .fromTo($$('.split-line', heading), { yPercent: LINE }, { yPercent: 0, duration: 1, stagger: 0.07 }, 0)
-        .fromTo($$('[data-reveal]', list), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.05 }, 0.1);
-    }, null, 0.45);
+      const tin = timeline({ defaults: { ease: 'reveal' } })
+        .fromTo($$('.split-line', heading), { yPercent: LINE }, { yPercent: 0, duration: DUR.slow, stagger: 0.08 }, 0);
+      arrive(tin, $$('[data-reveal]', list), 0.2, { y: 24, stagger: 0.08, duration: 1 });
+      projectTl[cat] = tin;
+    }, null, Math.max(0.5, closeOutEnd - 0.08));
+  // Colour comes back only once the project has gone, rising with the list
+  dimBg(tl, video, false, Math.max(0.5, closeOutEnd - 0.2), 1.8);
   projectTl[cat] = tl;
   if (instant) finishProjectTl(cat);
 };
@@ -496,18 +640,18 @@ function renderInlineDetailContent(cat, proj) {
   const toolkitLabel = t('project.toolkit');
   const loopImages = [...proj.gallery, ...proj.gallery]; // duplicated for a seamless loop
 
-  $(`#${cat}-detail-view`).innerHTML = `
-    <div class="w-full overflow-hidden select-none" data-reveal="gallery">
-      <div id="auto-gallery-${cat}" class="auto-gallery-container py-1">
-        <div class="auto-gallery-track gap-3 sm:gap-4">
-          ${loopImages.map((src, idx) => `
-            <img src="${src}" alt="${title} ${(idx % proj.gallery.length) + 1}" decoding="async" draggable="false"
-              class="h-40 sm:h-52 md:h-60 lg:h-64 aspect-[16/10] object-cover shrink-0 select-none block rounded-sm pointer-events-none" />
-          `).join('')}
-        </div>
+  $(`#gallery-${cat}`).innerHTML = `
+    <div id="auto-gallery-${cat}" class="auto-gallery-container">
+      <div class="auto-gallery-track gap-3 sm:gap-4">
+        ${loopImages.map((src, idx) => `
+          <img src="${src}" alt="${title} ${(idx % proj.gallery.length) + 1}" decoding="async" draggable="false"
+            class="shrink-0 select-none block rounded-sm pointer-events-none" />
+        `).join('')}
       </div>
     </div>
+  `;
 
+  $(`#${cat}-detail-view`).innerHTML = `
     <div class="flex flex-col gap-3.5 sm:gap-5 w-full">
       <div class="mobile-desc-scroll-box w-full">
         <p data-split class="font-sans text-xs sm:text-lg md:text-xl text-brand-text-muted lowercase leading-relaxed m-0">${t(`project.${proj.id}.desc`)}</p>
@@ -515,8 +659,8 @@ function renderInlineDetailContent(cat, proj) {
 
       <div class="border-t border-white/10 pt-2.5 sm:pt-3" data-reveal>
         <div class="grid grid-cols-2 gap-x-4 gap-y-1 sm:hidden font-sans text-xs text-brand-text-muted lowercase">
-          <span class="text-white/50">${timelineLabel}</span>
-          <span class="text-white/50">${toolkitLabel}</span>
+          <span class="text-white/50">${timelineLabel}:</span>
+          <span class="text-white/50">${toolkitLabel}:</span>
           <span class="text-brand-text font-semibold">${proj.year}</span>
           <span class="text-brand-text font-semibold">${tools || '-'}</span>
         </div>
@@ -538,15 +682,15 @@ function renderInlineDetailContent(cat, proj) {
       <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-4 pt-1 w-full" data-reveal>
         ${proj.behanceUrl ? `
           <a href="${proj.behanceUrl}" target="_blank" rel="noopener noreferrer"
-            class="btn w-full sm:w-auto px-4 sm:px-6 py-2.5 bg-[#053eff] hover:bg-[#002fcc] text-white font-sans text-xs sm:text-base font-bold lowercase tracking-wider rounded-sm inline-flex items-center justify-center border-0 text-center">
-            <span class="sm:hidden">behance</span>
-            <span class="hidden sm:inline">${t('project.behance')}</span>
+            class="btn btn-behance fx-wipe fx-roll w-full sm:w-auto px-4 sm:px-6 py-2.5 bg-[#053eff] text-white font-sans text-xs sm:text-base font-bold lowercase rounded-sm inline-flex items-center justify-center border-0 text-center">
+            <span class="sm:hidden">${roll('.behance')}</span>
+            <span class="hidden sm:inline">${roll(t('project.behance'))}</span>
           </a>
         ` : ''}
         <button onclick="closeInlineProject('${cat}')"
-          class="btn w-full sm:w-auto px-4 sm:px-6 py-2.5 bg-brand-orange hover:bg-brand-orange-hover text-white font-sans text-xs sm:text-base font-bold lowercase tracking-wider rounded-sm border-0 inline-flex items-center justify-center text-center">
-          <span class="sm:hidden">back</span>
-          <span class="hidden sm:inline">${t('project.back')}</span>
+          class="btn btn-back fx-wipe fx-roll w-full sm:w-auto px-4 sm:px-6 py-2.5 bg-brand-orange text-white font-sans text-xs sm:text-base font-bold lowercase rounded-sm border-0 inline-flex items-center justify-center text-center">
+          <span class="sm:hidden">${roll(t('project.back_short'))}</span>
+          <span class="hidden sm:inline">${roll(t('project.back'))}</span>
         </button>
       </div>
     </div>
@@ -681,10 +825,12 @@ window.changeLanguage = (lang) => {
   const items = () => [...itemsOf(panel), ...(menuOpen ? $$('.mobile-item') : [])];
 
   langSwitching = true;
-  langTl = timeline({ defaults: { ease: 'page' } })
-    .to(lines(), { yPercent: -LINE, duration: 0.45, stagger: 0.015 }, 0)
-    .to(items(), { autoAlpha: 0, y: -12, duration: 0.35, stagger: 0.01, ease: 'fade' }, 0)
-    .call(() => {
+  langTl = timeline({ defaults: { ease: 'page' } });
+  const langOutEnd = Math.max(
+    leave(langTl, lines(), 0, { yPercent: -LINE, stagger: 0.02, duration: 0.6 }),
+    leave(langTl, items(), 0, { y: -12, stagger: 0.015, duration: 0.55 })
+  );
+  langTl.call(() => {
       applyLanguage(lang);
       // New elements start hidden in the same frame, then rise in
       const newLines = lines();
@@ -693,9 +839,9 @@ window.changeLanguage = (lang) => {
       gsap.set(newItems, { autoAlpha: 0, y: 16 });
       langTl = timeline({ defaults: { ease: 'reveal' }, onComplete: () => { langTl = null; langTarget = null; } })
         .to(newLines, { yPercent: 0, duration: 1, stagger: 0.03 }, 0)
-        .to(newItems, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.02 }, 0.1)
         .call(() => { langSwitching = false; }, null, 0.4);
-    }, null, 0.5);
+      arrive(langTl, newItems, 0.1, { y: 16, stagger: 0.02, duration: 0.8 });
+    }, null, Math.max(0.45, langOutEnd - 0.08));
 };
 
 // ==========================================================================
@@ -720,26 +866,17 @@ window.closeMobileMenu = () => {
   if (!menuOpen) return;
   menuOpen = false;
   gsap.killTweensOf([overlay, '.mobile-item']);
-  timeline({ onComplete: () => { overlay.classList.add('hidden'); overlay.classList.remove('flex'); } })
-    .to('.mobile-item', { autoAlpha: 0, yPercent: -30, duration: 0.35, ease: 'page', stagger: 0.03 }, 0)
-    .to(overlay, { autoAlpha: 0, duration: 0.4, ease: 'fade' }, 0.15);
+  const menuTl = timeline({ onComplete: () => { overlay.classList.add('hidden'); overlay.classList.remove('flex'); } })
+    .to(overlay, { autoAlpha: 0, duration: 0.55, ease: 'fadeOut' }, 0.25);
+  leave(menuTl, $$('.mobile-item'), 0, { y: -16, stagger: 0.05, duration: 0.55 });
   $('#mobile-menu-btn').innerHTML = icon(ICONS.menu, 'w-6 h-6');
 };
 
 // ==========================================================================
-// CURSOR (difference blend) & SPOTLIGHT, both eased toward the pointer
+// CURSOR (difference blend), eased toward the pointer
 // ==========================================================================
 const initPointerEffects = () => {
   if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-
-  const stage = $('#stage');
-  const spot = { x: -1000, y: -1000 };
-  const applySpot = () => {
-    stage.style.setProperty('--mouse-x', `${spot.x}px`);
-    stage.style.setProperty('--mouse-y', `${spot.y}px`);
-  };
-  const spotX = gsap.quickTo(spot, 'x', { duration: 0.8, ease: 'power3', onUpdate: applySpot });
-  const spotY = gsap.quickTo(spot, 'y', { duration: 0.8, ease: 'power3', onUpdate: applySpot });
 
   const cursor = $('#custom-cursor');
   gsap.set(cursor, { xPercent: -50, yPercent: -50 });
@@ -752,12 +889,9 @@ const initPointerEffects = () => {
       shown = true;
       gsap.set(cursor, { x: e.clientX, y: e.clientY });
       gsap.to(cursor, { opacity: 1, duration: 0.3, ease: 'fade' });
-      Object.assign(spot, { x: e.clientX, y: e.clientY });
     }
     curX(e.clientX);
     curY(e.clientY);
-    spotX(e.clientX);
-    spotY(e.clientY);
   });
   document.documentElement.addEventListener('mouseleave', () => {
     shown = false;
@@ -824,7 +958,7 @@ const runIntro = async () => {
   timeline({ onComplete: () => { loader.remove(); window.__introDone = true; } })
     .to('.loader-anim', { yPercent: -110, duration: 0.6, ease: 'page', stagger: 0.05 }, 0)
     .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: DUR.slow, ease: 'page' }, 0.35)
-    .fromTo(heroVideo, { scale: 1.3 }, { scale: 1, duration: 2, ease: 'reveal' }, 0.35)
+    .fromTo(crt.mediaOf(0), { scale: 1.3 }, { scale: 1, duration: 2, ease: 'reveal' }, 0.35)
     .to(heroLines, { yPercent: 0, duration: DUR.slow, ease: 'reveal', stagger: 0.08 }, 0.8)
     .to(navItems, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'reveal', stagger: 0.05 }, 0.95)
     .to('#site-footer', { yPercent: 0, duration: 0.9, ease: 'reveal' }, 0.95)
@@ -843,7 +977,15 @@ const init = () => {
   const cvLink = $('a[data-i18n="footer.curriculum"]');
   if (cvLink && window.matchMedia('(hover: none) and (pointer: coarse)').matches) cvLink.removeAttribute('download');
 
-  gsap.set(panels.slice(1), { autoAlpha: 0 });
+  gsap.set([...panels.slice(1), ...bgs.slice(1)], { autoAlpha: 0 });
+
+  // Bend the interface with the tube where the browser handles SVG filters well:
+  // desktop Chromium. Elsewhere it stays flat (scanlines and glow still apply).
+  const ua = navigator.userAgent;
+  const canCurveUi = /Chrome\/\d+/.test(ua) && !/Mobile|Android/.test(ua) && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (canCurveUi) {
+    try { initUiCurve($('#ui-layer'), CURVE); } catch (e) { console.warn('Interface curvature unavailable', e); }
+  }
   applyLanguage(currentLang);
   initTicker();
   initPanelControls();

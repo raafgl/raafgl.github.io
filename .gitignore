@@ -1,8 +1,6 @@
-node_modules/
-build/
-dist/
-coverage/
 .DS_Store
 *.log
-.env*
-!.env.example
+node_modules/
+
+# Files Claude sends you in chat (previews, frames), not part of the site
+Claude outputs/
