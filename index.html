@@ -6,10 +6,19 @@
     <title>.rafgl portfolio</title>
     <meta name="claude:search" content="Personal portfolio website of a Spain-based graphic designer, in a dark brutalist style with full-screen looping video backgrounds, orange accents and scanlines. A loading sequence leads into five full-screen panels for branding, UI/UX, print and client brands, changed by wheel, swipe or keys with masked text reveals and wipe transitions, plus project galleries, an inverting cursor and English/Spanish switch. A one-page designer portfolio, similar to an award-style studio showcase." />
     <link rel="icon" type="image/png" href="./assets/favicon.png" />
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap" />
+    <meta name="description" content="Rafael Guerra Lázaro (.rafgl): Spain-based graphic designer with 10+ years of experience in branding, UI/UX and print design." />
+    <meta name="theme-color" content="#191919" />
+    <!-- Link previews (LinkedIn, WhatsApp, X…) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://raafgl.github.io/" />
+    <meta property="og:title" content=".rafgl · visual designer" />
+    <meta property="og:description" content="Branding, UI/UX and print design by Rafael Guerra Lázaro, Spain-based graphic designer." />
+    <meta property="og:image" content="https://raafgl.github.io/assets/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Font: Space Grotesk (SIL Open Font License), self-hosted -->
+    <link rel="preload" href="./assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <!-- Styles: custom CSS, then compiled Tailwind (see README.md) -->
     <link rel="stylesheet" href="src/style.css" />
     <link rel="stylesheet" href="src/tailwind.css" />
@@ -42,32 +51,32 @@
     <div id="custom-cursor" aria-hidden="true"></div>
 
     <!-- Mobile navigation overlay -->
-    <div id="mobile-menu-overlay" class="fixed inset-0 w-full h-[100dvh] bg-brand-surface/[0.98] backdrop-blur-md z-[60] hidden flex-col justify-between font-sans text-xl">
-      <div id="mobile-menu-header" class="grid grid-cols-3 md:grid-cols-5 items-center w-full px-4 sm:px-6 md:px-12 py-6 font-sans text-sm text-white gap-4 md:gap-x-4">
+    <div id="mobile-menu-overlay" role="dialog" aria-modal="true" aria-label="menu" class="fixed inset-0 w-full h-[100dvh] bg-brand-surface/[0.98] backdrop-blur-md z-[60] hidden flex-col justify-between font-sans text-xl">
+      <div id="mobile-menu-header" class="grid grid-cols-3 md:grid-cols-5 items-center w-full px-4 sm:px-6 md:px-12 py-6 font-sans text-sm text-brand-text gap-4 md:gap-x-4">
         <div class="flex items-center justify-start self-center">
-          <button onclick="closeMobileMenu()" class="text-white hover:text-brand-orange bg-transparent border-0 focus:outline-none transition-colors flex items-center justify-center p-1" id="mobile-menu-close-btn" aria-label="close menu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+          <button onclick="closeMobileMenu()" class="text-brand-text hover:text-brand-orange bg-transparent border-0 transition-colors flex items-center justify-center p-1" id="mobile-menu-close-btn" aria-label="close menu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
         </div>
         <div class="hidden md:block"></div>
         <div class="flex items-center justify-center self-center w-full">
           <button onclick="goToSection(0); closeMobileMenu()" class="py-1.5 flex items-center justify-center bg-transparent border-0 shrink-0 mx-auto" aria-label="home">
-            <img src="raf-logo-1.png" alt="raf-logo-1" class="h-[20px] md:h-[24px] w-auto object-contain block mx-auto" />
+            <img src="raf-logo-1.png" alt="" class="h-[20px] md:h-[24px] w-auto object-contain block mx-auto" />
           </button>
         </div>
         <div class="hidden md:block"></div>
         <div class="flex items-center justify-end self-center">
           <div class="flex items-center gap-1.5 font-sans text-sm font-bold lowercase">
-            <button onclick="changeLanguage('en')" data-lang="en" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 1;">en</button>
-            <span style="color: #fcfce8; opacity: 0.5;">/</span>
-            <button onclick="changeLanguage('es')" data-lang="es" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 0.5;">es</button>
+            <button onclick="changeLanguage('en')" data-lang="en" class="lang-toggle-btn transition-opacity duration-300 bg-transparent border-0 p-0">en</button>
+            <span>/</span>
+            <button onclick="changeLanguage('es')" data-lang="es" class="lang-toggle-btn transition-opacity duration-300 bg-transparent border-0 p-0">es</button>
           </div>
         </div>
       </div>
 
       <div class="flex flex-col items-start justify-center gap-6 my-auto w-full max-w-lg px-4 sm:px-6 md:px-12 mx-auto">
-        <button onclick="goToSection(1); closeMobileMenu()" data-i18n="nav.branding" class="mobile-item w-full text-zinc-400 hover:text-white hover:bg-brand-orange active:bg-brand-orange active:text-white py-5 px-6 rounded-md transition-colors font-bold lowercase bg-transparent border-0 focus:outline-none text-4xl sm:text-5xl flex items-center justify-start min-h-[64px] select-none text-left">.branding</button>
-        <button onclick="goToSection(2); closeMobileMenu()" data-i18n="nav.interface" class="mobile-item w-full text-zinc-400 hover:text-white hover:bg-brand-orange active:bg-brand-orange active:text-white py-5 px-6 rounded-md transition-colors font-bold lowercase bg-transparent border-0 focus:outline-none text-4xl sm:text-5xl flex items-center justify-start min-h-[64px] select-none text-left">.ui/ux</button>
-        <button onclick="goToSection(3); closeMobileMenu()" data-i18n="nav.print" class="mobile-item w-full text-zinc-400 hover:text-white hover:bg-brand-orange active:bg-brand-orange active:text-white py-5 px-6 rounded-md transition-colors font-bold lowercase bg-transparent border-0 focus:outline-none text-4xl sm:text-5xl flex items-center justify-start min-h-[64px] select-none text-left">.print</button>
-        <button onclick="goToSection(4); closeMobileMenu()" data-i18n="nav.worked_for" class="mobile-item w-full text-zinc-400 hover:text-white hover:bg-brand-orange active:bg-brand-orange active:text-white py-5 px-6 rounded-md transition-colors font-bold lowercase bg-transparent border-0 focus:outline-none text-4xl sm:text-5xl flex items-center justify-start min-h-[64px] select-none text-left">.worked for</button>
+        <button onclick="goToSection(1); closeMobileMenu()" data-i18n="nav.branding" data-roll class="mobile-item nav-anchor fx-wipe fx-roll w-full text-brand-text-muted py-4 px-4 rounded-sm font-bold lowercase bg-transparent border-0 text-4xl sm:text-5xl flex items-center justify-start min-h-[64px] select-none text-left">.branding</button>
+        <button onclick="goToSection(2); closeMobileMenu()" data-i18n="nav.interface" data-roll class="mobile-item nav-anchor fx-wipe fx-roll w-full text-brand-text-muted py-4 px-4 rounded-sm font-bold lowercase bg-transparent border-0 text-4xl sm:text-5xl flex items-center justify-start min-h-[64px] select-none text-left">.ui/ux</button>
+        <button onclick="goToSection(3); closeMobileMenu()" data-i18n="nav.print" data-roll class="mobile-item nav-anchor fx-wipe fx-roll w-full text-brand-text-muted py-4 px-4 rounded-sm font-bold lowercase bg-transparent border-0 text-4xl sm:text-5xl flex items-center justify-start min-h-[64px] select-none text-left">.print</button>
+        <button onclick="goToSection(4); closeMobileMenu()" data-i18n="nav.worked_for" data-roll class="mobile-item nav-anchor fx-wipe fx-roll w-full text-brand-text-muted py-4 px-4 rounded-sm font-bold lowercase bg-transparent border-0 text-4xl sm:text-5xl flex items-center justify-start min-h-[64px] select-none text-left">.worked for</button>
       </div>
 
       <div class="h-16 sm:h-20"></div>
@@ -78,10 +87,11 @@
       <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/80 to-[#131313]/95"></div>
     </div>
 
-    <!-- Background videos (drawn through the CRT renderer). One layer per panel, same order. -->
+    <!-- Background videos (drawn through the CRT renderer). One layer per panel, same order.
+         Sources load from script.js: 1920x1080 on wide screens, the 1280x720 copies on phones. -->
     <div id="bg-stage" aria-hidden="true">
       <div class="section-bg panel-bg" id="bg-welcome">
-        <video id="video-welcome" src="./assets/raf-home-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" autoplay loop muted playsinline></video>
+        <video id="video-welcome" data-src="./assets/raf-home-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" autoplay loop muted playsinline preload="auto"></video>
       </div>
       <div class="section-bg panel-bg" id="bg-branding">
         <video id="video-branding" data-src="./assets/raf-branding-1920x1080.webm" class="section-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none" loop muted playsinline preload="none"></video>
@@ -101,43 +111,43 @@
     <div id="ui-layer">
 
       <!-- Top navigation -->
-      <nav id="top-nav" class="fixed top-0 left-0 w-full bg-transparent grid grid-cols-3 md:grid-cols-5 items-center px-4 sm:px-6 md:px-12 py-6 font-sans text-sm z-50 text-white gap-4 md:gap-x-4">
+      <nav id="top-nav" class="fixed top-0 left-0 w-full bg-transparent grid grid-cols-3 md:grid-cols-5 items-center px-4 sm:px-6 md:px-12 py-6 font-sans text-sm z-50 text-brand-text gap-4 md:gap-x-4">
 
         <!-- Col 1: Mobile menu toggle / Desktop .branding -->
         <div class="flex items-center justify-start self-center">
-          <button onclick="toggleMobileMenu()" class="nav-intro md:hidden text-white hover:text-brand-orange bg-transparent border-0 focus:outline-none transition-colors flex items-center justify-center p-1" id="mobile-menu-btn" aria-label="menu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
+          <button onclick="toggleMobileMenu()" class="nav-intro md:hidden text-brand-text hover:text-brand-orange bg-transparent border-0 transition-colors flex items-center justify-center p-1" id="mobile-menu-btn" aria-label="menu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg></button>
           <button onclick="goToSection(1)" id="nav-branding" data-i18n="nav.branding" data-roll
-            class="nav-intro hidden md:block nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-zinc-400 text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.branding</button>
+            class="nav-intro hidden md:block nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-brand-text-muted text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.branding</button>
         </div>
 
         <!-- Col 2: .ui/ux -->
         <div class="hidden md:flex items-center justify-start self-center">
           <button onclick="goToSection(2)" id="nav-interface" data-i18n="nav.interface" data-roll
-            class="nav-intro nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-zinc-400 text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.ui/ux</button>
+            class="nav-intro nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-brand-text-muted text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.ui/ux</button>
         </div>
 
         <!-- Col 3: Logo -->
         <div class="flex items-center justify-center self-center w-full">
           <button onclick="goToSection(0); closeMobileMenu()" class="nav-intro py-1.5 flex items-center justify-center bg-transparent border-0 shrink-0 mx-auto" id="branding-logo" aria-label="home">
-            <img src="raf-logo-1.png" alt="raf-logo-1" class="h-[20px] md:h-[24px] w-auto object-contain block mx-auto" />
+            <img src="raf-logo-1.png" alt="" class="h-[20px] md:h-[24px] w-auto object-contain block mx-auto" />
           </button>
         </div>
 
         <!-- Col 4: .print -->
         <div class="hidden md:flex items-center justify-end self-center">
           <button onclick="goToSection(3)" id="nav-print" data-i18n="nav.print" data-roll
-            class="nav-intro nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-zinc-400 text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.print</button>
+            class="nav-intro nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-brand-text-muted text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.print</button>
         </div>
 
         <!-- Col 5: Mobile language toggle / Desktop .worked for -->
         <div class="flex items-center justify-end self-center">
           <div class="nav-intro md:hidden flex items-center gap-1.5 font-sans text-sm font-bold lowercase">
-            <button onclick="changeLanguage('en')" data-lang="en" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 1;">en</button>
-            <span style="color: #fcfce8; opacity: 0.5;">/</span>
-            <button onclick="changeLanguage('es')" data-lang="es" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 0.5;">es</button>
+            <button onclick="changeLanguage('en')" data-lang="en" class="lang-toggle-btn transition-opacity duration-300 bg-transparent border-0 p-0">en</button>
+            <span>/</span>
+            <button onclick="changeLanguage('es')" data-lang="es" class="lang-toggle-btn transition-opacity duration-300 bg-transparent border-0 p-0">es</button>
           </div>
           <button onclick="goToSection(4)" id="nav-worked-for" data-i18n="nav.worked_for" data-roll
-            class="nav-intro hidden md:block nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-zinc-400 text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.worked for</button>
+            class="nav-intro hidden md:block nav-anchor fx-wipe fx-roll py-1.5 px-2 md:px-0 lg:px-2 rounded-sm text-brand-text-muted text-sm md:text-base font-bold bg-transparent border-0 lowercase whitespace-nowrap">.worked for</button>
         </div>
       </nav>
 
@@ -147,21 +157,26 @@
         <!-- PANEL 1: welcome -->
         <section class="panel px-6 md:px-12" id="section-welcome">
 
-          <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16">
-            <div id="hero-heading-wrapper" class="flex flex-col items-start justify-end lg:col-span-2 m-0 relative">
-              <div class="h-[60px] sm:h-[72px] md:h-[96px] overflow-hidden relative shrink-0 w-full" id="hero-title-container">
-                <div data-i18n="hero.ticker0" class="ticker-word is-current absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0">.visual</div>
-                <div data-i18n="hero.ticker1" class="ticker-word absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0">.branding</div>
-                <div data-i18n="hero.ticker2" class="ticker-word absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0">.ui/ux</div>
-                <div data-i18n="hero.ticker3" class="ticker-word absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0">.print</div>
+          <div class="w-full pb-[calc(32px+56px)] hero-block">
+            <div id="hero-heading-wrapper" class="hero-heading m-0 relative">
+              <div class="h-[60px] sm:h-[72px] md:h-[96px] overflow-hidden relative shrink-0" id="hero-title-container">
+                <div data-i18n="hero.ticker0" class="ticker-word is-current absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-bold lowercase tracking-tight leading-none text-brand-text m-0">.visual</div>
+                <div data-i18n="hero.ticker1" class="ticker-word absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-bold lowercase tracking-tight leading-none text-brand-text m-0">.branding</div>
+                <div data-i18n="hero.ticker2" class="ticker-word absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-bold lowercase tracking-tight leading-none text-brand-text m-0">.ui/ux</div>
+                <div data-i18n="hero.ticker3" class="ticker-word absolute inset-0 flex items-center justify-start font-sans text-6xl sm:text-7xl md:text-[96px] font-bold lowercase tracking-tight leading-none text-brand-text m-0">.print</div>
               </div>
-              <h1 data-i18n="hero.designer" data-split class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight leading-none text-brand-text m-0 break-words">designer</h1>
+              <h1 data-i18n="hero.designer" data-split class="font-sans text-6xl sm:text-7xl md:text-[96px] font-bold lowercase tracking-tight leading-none text-brand-text m-0 break-words">designer</h1>
             </div>
 
-            <div class="lg:col-span-3 flex items-center">
-              <p data-i18n="hero.desc" data-split class="font-sans text-[16px] md:text-[22px] text-brand-text-muted lowercase leading-relaxed m-0">
+            <!-- One ruled row on the same grid as the project index: bio and CV -->
+            <div class="hero-row">
+              <span class="hero-rule" data-reveal aria-hidden="true"></span>
+              <p data-i18n="hero.desc" data-split class="hero-desc font-sans lowercase m-0">
                 spain-based graphic designer with +10 years of experience. work in advertising for +3 years with both national and international clients.
               </p>
+              <a href="./Rafael_Guerra_Lazaro_CV.pdf" download="Rafael_Guerra_Lazaro_CV.pdf" target="_blank" rel="noopener noreferrer" data-reveal
+                class="hero-cta idx-cta fx-wipe fx-roll"><span class="idx-cta-label" data-i18n="footer.curriculum" data-roll>.curriculum</span>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="arrow arrow-out" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
             </div>
           </div>
         </section>
@@ -173,7 +188,7 @@
           <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16">
             <div class="lg:col-span-2 flex flex-col items-start justify-end shrink-0 m-0">
               <div id="heading-wrapper-branding" class="w-full">
-                <h1 class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight text-brand-text m-0 leading-none break-words flex flex-col items-start" id="heading-branding">
+                <h1 class="font-sans text-6xl sm:text-7xl md:text-[96px] font-bold lowercase tracking-tight text-brand-text m-0 leading-none break-words flex flex-col items-start" id="heading-branding">
                   <span data-i18n="section.branding.line1" data-split>.branding</span>
                   <span data-i18n="section.branding.line2" data-split>design</span>
                 </h1>
@@ -195,7 +210,7 @@
           <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16">
             <div class="lg:col-span-2 flex flex-col items-start justify-end shrink-0 m-0">
               <div id="heading-wrapper-interface" class="w-full">
-                <h1 class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight text-brand-text m-0 leading-none break-words flex flex-col items-start" id="heading-interface">
+                <h1 class="font-sans text-6xl sm:text-7xl md:text-[96px] font-bold lowercase tracking-tight text-brand-text m-0 leading-none break-words flex flex-col items-start" id="heading-interface">
                   <span data-i18n="section.interface.line1" data-split>.ui/ux</span>
                   <span data-i18n="section.interface.line2" data-split>design</span>
                 </h1>
@@ -217,7 +232,7 @@
           <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16">
             <div class="lg:col-span-2 flex flex-col items-start justify-end shrink-0 m-0">
               <div id="heading-wrapper-print" class="w-full">
-                <h1 class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight text-brand-text m-0 leading-none break-words flex flex-col items-start" id="heading-print">
+                <h1 class="font-sans text-6xl sm:text-7xl md:text-[96px] font-bold lowercase tracking-tight text-brand-text m-0 leading-none break-words flex flex-col items-start" id="heading-print">
                   <span data-i18n="section.print.line1" data-split>.print</span>
                   <span data-i18n="section.print.line2" data-split>design</span>
                 </h1>
@@ -234,11 +249,11 @@
 
         <!-- PANEL 5: .worked for -->
         <section class="panel px-6 md:px-12" id="section-worked-for">
-          <div class="w-full pb-[calc(32px+56px)] grid grid-cols-1 lg:grid-cols-5 lg:items-end gap-8 lg:gap-16 mt-12">
-            <div class="lg:col-span-2 flex items-center shrink-0 m-0">
-              <h1 data-i18n="section.worked_for" data-split class="font-sans text-6xl sm:text-7xl md:text-[96px] font-black lowercase tracking-tight text-brand-text leading-none m-0 break-words">.worked for</h1>
+          <div class="w-full pb-[calc(32px+56px)] flex flex-col clients-block">
+            <div class="flex items-center shrink-0 m-0">
+              <h1 data-i18n="section.worked_for" data-split class="font-sans text-6xl sm:text-7xl md:text-[96px] font-bold lowercase tracking-tight text-brand-text leading-none m-0 break-words">.worked for</h1>
             </div>
-            <div class="client-block font-sans lowercase lg:col-span-3 m-0" id="worked-for-grid"></div>
+            <div class="client-block font-sans lowercase m-0" id="worked-for-grid"></div>
           </div>
         </section>
 
@@ -248,9 +263,9 @@
       <footer id="site-footer" class="fixed bottom-0 left-0 w-full bg-brand-orange grid grid-cols-3 md:grid-cols-5 items-center px-4 sm:px-6 md:px-12 py-2.5 z-40 text-brand-orange-light font-sans text-xs sm:text-sm md:text-base gap-4 md:gap-x-4">
         <div class="hidden md:flex items-center justify-start self-center">
           <div class="flex items-center gap-1.5 font-sans text-sm md:text-base font-bold lowercase px-2 md:px-0 lg:px-2">
-            <button onclick="changeLanguage('en')" data-lang="en" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 1;">en</button>
-            <span style="color: #fcfce8; opacity: 0.5;">/</span>
-            <button onclick="changeLanguage('es')" data-lang="es" class="lang-toggle-btn transition-opacity duration-300 focus:outline-none bg-transparent border-0 p-0" style="color: #fcfce8; opacity: 0.5;">es</button>
+            <button onclick="changeLanguage('en')" data-lang="en" class="lang-toggle-btn transition-opacity duration-300 bg-transparent border-0 p-0">en</button>
+            <span>/</span>
+            <button onclick="changeLanguage('es')" data-lang="es" class="lang-toggle-btn transition-opacity duration-300 bg-transparent border-0 p-0">es</button>
           </div>
         </div>
         <div class="flex items-center justify-start self-center">

@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../assets/fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
+}
+
 :root {
   --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
 
@@ -9,6 +17,7 @@
   --color-brand-orange-light: #FCFCE8;
   --color-brand-text: #FCFCE8;
   --color-brand-text-muted: #A3A395;
+  --color-behance: #053eff;
 
   /* Motion system: the same curves are registered in GSAP (script.js) */
   --ease-page: cubic-bezier(0.645, 0.045, 0.355, 1);   /* panels, wipes: in-out */
@@ -193,7 +202,7 @@ body {
   z-index: -1;
   border-radius: inherit;
   /* solid block with fine CRT scanlines */
-  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 3px), var(--wipe, #fff);
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 3px), var(--wipe, var(--color-brand-text));
   transform: scaleY(0);
   transform-origin: 50% 0%;
   transition: transform var(--dur-base) var(--ease-hover-out);
@@ -260,16 +269,33 @@ body {
 
 /* Footer links: white block, orange text */
 .foot-link {
-  --wipe: #fff;
+  --wipe: var(--color-brand-text);
 }
 
 .foot-link:hover {
   color: var(--color-brand-orange);
 }
 
+/* Arrows: one family, sized by the text beside them.
+   → goes somewhere in the site, ↗ leaves it, ← goes back. Each nudges its own way on hover. */
+.arrow {
+  flex: none;
+  width: 0.875em;
+  height: 0.875em;
+  transition: transform var(--dur-base) var(--ease-hover-out), color var(--dur-base) var(--ease-fade);
+}
+
+.fx-wipe:hover .arrow {
+  transition-timing-function: var(--ease-hover-in), var(--ease-fade);
+}
+
+.fx-wipe:hover .arrow-next { transform: translateX(4px); }
+.fx-wipe:hover .arrow-out { transform: translate(2px, -2px); }
+.fx-wipe:hover .arrow-back { transform: translateX(-4px); }
+
 /* Project rows */
 .proj-row {
-  --wipe: #fff;
+  --wipe: var(--color-brand-text);
 }
 
 .proj-row:hover,
@@ -281,16 +307,6 @@ body {
   transition: color var(--dur-base) var(--ease-fade);
 }
 
-.proj-cta svg {
-  transition: transform var(--dur-base) var(--ease-hover-out);
-}
-
-.proj-row:hover .proj-cta svg {
-  transform: translateX(4px);
-  transition-timing-function: var(--ease-hover-in);
-}
-
-/* Client chips */
 /* Clients (.worked for): numbered list in columns, read top to bottom */
 .client-list {
   columns: 3;
@@ -298,7 +314,7 @@ body {
 }
 
 .client-row {
-  --wipe: #fff;
+  --wipe: var(--color-brand-text);
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -320,25 +336,16 @@ body {
   transition: color var(--dur-base) var(--ease-fade);
 }
 
-.client-arrow {
-  flex: none;
+.client-row .arrow {
   align-self: center;
-  width: 14px;
-  height: 14px;
   margin-left: auto;
   color: var(--color-brand-orange);
-  transition: transform var(--dur-base) var(--ease-hover-out), color var(--dur-base) var(--ease-fade);
 }
 
 .client-row:hover,
 .client-row:hover .client-num,
-.client-row:hover .client-arrow {
+.client-row:hover .arrow {
   color: var(--color-brand-surface);
-}
-
-.client-row:hover .client-arrow {
-  transform: translate(2px, -2px);
-  transition-timing-function: var(--ease-hover-in);
 }
 
 /* Short desktop screens: tighter rows so the list always fits */
@@ -355,8 +362,18 @@ body {
   --wipe: var(--color-brand-orange-light);
 }
 
+.btn-behance {
+  background: var(--color-behance);
+  color: var(--color-brand-text);
+}
+
+.btn-back {
+  background: var(--color-brand-orange);
+  color: var(--color-brand-text);
+}
+
 .btn-behance:hover {
-  color: #053eff;
+  color: var(--color-behance);
 }
 
 .btn-back:hover {
@@ -364,8 +381,27 @@ body {
 }
 
 /* Language switch fades with the site curve */
-button.lang-toggle-btn {
+button.lang-toggle-btn,
+.lang-sep {
+  color: var(--color-brand-text);
+  opacity: 0.5;
   transition: opacity var(--dur-base) var(--ease-fade);
+}
+
+button.lang-toggle-btn.is-current,
+button.lang-toggle-btn:hover {
+  opacity: 1;
+}
+
+/* Keyboard focus: a clear orange outline (mouse clicks show nothing) */
+:focus-visible {
+  outline: 2px solid var(--color-brand-orange);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* Project carousel: full-bleed, on top of the project text. It takes the free
@@ -451,7 +487,7 @@ button.lang-toggle-btn {
 }
 
 .idx-row {
-  --wipe: #fff;
+  --wipe: var(--color-brand-text);
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 2px;
   color: var(--color-brand-text);
@@ -487,11 +523,6 @@ button.lang-toggle-btn {
   font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
-}
-
-.idx-arrow {
-  width: 16px;
-  height: 16px;
 }
 
 .proj-row:hover .idx-num,
@@ -711,10 +742,6 @@ footer.fixed {
     font-size: 10px;
   }
 
-  .client-arrow {
-    width: 11px;
-    height: 11px;
-  }
 
   .panel p[data-i18n="hero.desc"] {
     font-size: 15px !important;
@@ -775,4 +802,109 @@ footer.fixed {
   background: var(--color-brand-orange-light);
   pointer-events: none;
   font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ */
+/* Home: title, then one ruled row on the same grid as the project     */
+/* index (bio and CV). Worked for: title, then the list full width.   */
+/* ------------------------------------------------------------------ */
+.hero-block,
+.clients-block {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.hero-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-heading.is-es {
+  flex-direction: column-reverse; /* "diseñador" first */
+}
+
+#hero-title-container {
+  width: 100%;
+}
+
+#hero-title-container .ticker-word {
+  right: auto; /* natural width, measured to size the box */
+  white-space: nowrap;
+}
+
+/* Wide screens: title on the left (two lines, as always), bio and CV on the right */
+@media (min-width: 1024px) {
+  .hero-block {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    column-gap: 4rem;
+  }
+}
+
+.hero-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px;
+  align-items: baseline;
+  padding: 16px 12px 0;
+}
+
+.hero-rule {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hero-desc {
+  grid-column: 1;
+  font-size: 20px;
+  line-height: 1.5;
+  color: var(--color-brand-text-muted);
+}
+
+.hero-cta {
+  grid-column: 2;
+  --wipe: var(--color-brand-text);
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border-radius: 2px;
+  text-decoration: none;
+}
+
+.hero-cta:hover {
+  color: var(--color-brand-surface);
+}
+
+@media (min-width: 1024px) {
+  #section-worked-for .client-list {
+    columns: 4;
+  }
+}
+
+@media (max-width: 1023px) {
+  .hero-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px 8px 0;
+  }
+
+  .hero-desc {
+    grid-column: 1;
+    font-size: 18px;
+  }
+
+  .hero-cta {
+    grid-area: auto;
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .hero-cta .idx-cta-label {
+    display: inline-grid;
+  }
 }

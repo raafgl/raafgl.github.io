@@ -170,7 +170,14 @@ const ICONS = {
   menu: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
-  arrowUpRight: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>'
+  arrowUpRight: '<path d="M7 17 17 7"/><path d="M7 7h10v10"/>',
+  arrowLeft: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>'
+};
+// One arrow family: → goes somewhere in the site, ↗ leaves it, ← goes back
+const ARROW = {
+  next: () => icon(ICONS.arrowRight, 'arrow arrow-next'),
+  out: () => icon(ICONS.arrowUpRight, 'arrow arrow-out'),
+  back: () => icon(ICONS.arrowLeft, 'arrow arrow-back')
 };
 
 // Label that rolls up on hover (second copy is hidden from screen readers)
@@ -187,7 +194,7 @@ const splits = new Map();
 // appearing), and the fresh lines would skip their entrance animation.
 const splitEl = (el) => {
   splits.get(el)?.revert();
-  splits.set(el, SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line' }));
+  splits.set(el, SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line', aria: 'none' })); // lines only, so the text reads normally
 };
 const unsplitEl = (el) => {
   splits.get(el)?.revert();
@@ -226,11 +233,20 @@ const translateContent = () => {
       el.textContent = text;
     }
   });
-  // In Spanish "diseñador" goes above the rotating word
-  const wrapper = $('#hero-heading-wrapper');
-  wrapper.classList.toggle('flex-col-reverse', currentLang === 'es');
-  wrapper.classList.toggle('flex-col', currentLang !== 'es');
+  // In Spanish "diseñador" comes before the rotating word
+  $('#hero-heading-wrapper').classList.toggle('is-es', currentLang === 'es');
+  fitTicker();
 };
+
+// The rotating word's box is as wide as the longest word, so nothing beside it
+// ever moves when the word changes.
+const fitTicker = () => {
+  const box = $('#hero-title-container');
+  if (!box) return;
+  const widest = Math.max(...$$('.ticker-word', box).map((w) => w.getBoundingClientRect().width));
+  box.style.minWidth = `${Math.ceil(widest)}px`;
+};
+window.addEventListener('resize', () => fitTicker());
 
 // ==========================================================================
 // PANELS: wheel / swipe / keys / nav all trigger the same choreography
@@ -260,7 +276,8 @@ const loadVideo = (i) => {
   const v = panels[i] && videoOf(panels[i]);
   if (v && !v.getAttribute('src') && v.dataset.src) {
     v.preload = 'auto';
-    v.src = v.dataset.src;
+    // Phones get the 1280x720 copy: a third of the weight, the same look on a small screen
+    v.src = IS_MOBILE ? v.dataset.src.replace('1920x1080', '1280x720') : v.dataset.src;
   }
   return v;
 };
@@ -422,12 +439,12 @@ const renderProjectsLists = () => {
         <div onclick="openInlineProject('${proj.id}')" data-project="${proj.id}" data-reveal role="button" tabindex="0"
           class="idx-row proj-row fx-wipe fx-roll">
           <span class="idx-num">${String(i + 1).padStart(2, '0')}</span>
-          <h3 class="idx-name">${roll(t(`project.${proj.id}.title`))}</h3>
+          <h2 class="idx-name">${roll(t(`project.${proj.id}.title`))}</h2>
           <span class="idx-meta">
             <span class="idx-type">${t(`project.${proj.id}.subtitle`)}</span>
             <span class="idx-year">${proj.year}</span>
           </span>
-          <span class="proj-cta idx-cta"><span class="idx-cta-label">${viewLabel}</span> ${icon(ICONS.arrowRight, 'idx-arrow')}</span>
+          <span class="proj-cta idx-cta"><span class="idx-cta-label">${viewLabel}</span> ${ARROW.next()}</span>
         </div>
       `).join('')}
     `;
@@ -440,7 +457,7 @@ const renderProjectsLists = () => {
         <a href="${brand.url}" target="_blank" rel="noopener noreferrer" data-reveal class="client-row fx-wipe fx-roll">
           <span class="client-num">${String(i + 1).padStart(2, '0')}</span>
           <span class="client-name">${roll(brand.name)}</span>
-          ${icon(ICONS.arrowUpRight, 'client-arrow')}
+          ${ARROW.out()}
         </a>
       `).join('')}
     </div>
@@ -559,7 +576,7 @@ const finishProjectTl = (cat) => {
 const projectHeadingHTML = (proj) => `
   <div class="flex flex-col items-start gap-1 sm:gap-2 w-full">
     <span data-split class="font-sans text-sm sm:text-base md:text-lg lg:text-xl text-brand-orange font-bold lowercase tracking-normal">${t(`project.${proj.id}.subtitle`)}</span>
-    <span data-split class="font-sans text-5xl sm:text-6xl md:text-7xl lg:text-[84px] font-black lowercase tracking-tight text-brand-text m-0 leading-[0.95] break-words">${t(`project.${proj.id}.title`)}</span>
+    <span data-split class="font-sans text-5xl sm:text-6xl md:text-7xl lg:text-[84px] font-bold lowercase tracking-tight text-brand-text m-0 leading-[0.95] break-words">${t(`project.${proj.id}.title`)}</span>
   </div>
 `;
 
@@ -677,26 +694,26 @@ function renderInlineDetailContent(cat, proj) {
 
   $(`#${cat}-detail-view`).innerHTML = `
     <div class="flex flex-col gap-3.5 sm:gap-5 w-full">
-      <div class="mobile-desc-scroll-box w-full">
+      <div class="mobile-desc-scroll-box w-full" tabindex="0">
         <p data-split class="font-sans text-xs sm:text-lg md:text-xl text-brand-text-muted lowercase leading-relaxed m-0">${t(`project.${proj.id}.desc`)}</p>
       </div>
 
-      <div class="border-t border-white/10 pt-2.5 sm:pt-3" data-reveal>
+      <div class="border-t border-brand-text/10 pt-2.5 sm:pt-3" data-reveal>
         <div class="grid grid-cols-2 gap-x-4 gap-y-1 sm:hidden font-sans text-xs text-brand-text-muted lowercase">
-          <span class="text-white/50">${timelineLabel}:</span>
-          <span class="text-white/50">${toolkitLabel}:</span>
+          <span class="text-brand-text-muted">${timelineLabel}:</span>
+          <span class="text-brand-text-muted">${toolkitLabel}:</span>
           <span class="text-brand-text font-semibold">${proj.year}</span>
           <span class="text-brand-text font-semibold">${tools || '-'}</span>
         </div>
         <div class="hidden sm:flex flex-wrap items-center gap-x-6 gap-y-1.5 font-sans text-base text-brand-text-muted lowercase">
           <div>
-            <span class="text-white/50">${timelineLabel}:</span>
+            <span class="text-brand-text-muted">${timelineLabel}:</span>
             <span class="text-brand-text font-semibold ml-1.5">${proj.year}</span>
           </div>
           ${tools ? `
-            <div class="text-white/20">/</div>
+            <div class="text-brand-text-muted/40">/</div>
             <div>
-              <span class="text-white/50">${toolkitLabel}:</span>
+              <span class="text-brand-text-muted">${toolkitLabel}:</span>
               <span class="text-brand-text font-semibold ml-1.5">${tools}</span>
             </div>
           ` : ''}
@@ -706,13 +723,15 @@ function renderInlineDetailContent(cat, proj) {
       <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-4 pt-1 w-full" data-reveal>
         ${proj.behanceUrl ? `
           <a href="${proj.behanceUrl}" target="_blank" rel="noopener noreferrer"
-            class="btn btn-behance fx-wipe fx-roll w-full sm:w-auto px-4 sm:px-6 py-2.5 bg-[#053eff] text-white font-sans text-xs sm:text-base font-bold lowercase rounded-sm inline-flex items-center justify-center border-0 text-center">
+            class="btn btn-behance fx-wipe fx-roll w-full sm:w-auto px-4 sm:px-6 py-2.5 font-sans text-xs sm:text-base font-bold lowercase rounded-sm inline-flex items-center justify-center gap-2 border-0 text-center">
             <span class="sm:hidden">${roll('.behance')}</span>
             <span class="hidden sm:inline">${roll(t('project.behance'))}</span>
+            ${ARROW.out()}
           </a>
         ` : ''}
         <button onclick="closeInlineProject('${cat}')"
-          class="btn btn-back fx-wipe fx-roll w-full sm:w-auto px-4 sm:px-6 py-2.5 bg-brand-orange text-white font-sans text-xs sm:text-base font-bold lowercase rounded-sm border-0 inline-flex items-center justify-center text-center">
+          class="btn btn-back fx-wipe fx-roll w-full sm:w-auto px-4 sm:px-6 py-2.5 font-sans text-xs sm:text-base font-bold lowercase rounded-sm border-0 inline-flex items-center justify-center gap-2 text-center">
+          ${ARROW.back()}
           <span class="sm:hidden">${roll(t('project.back_short'))}</span>
           <span class="hidden sm:inline">${roll(t('project.back'))}</span>
         </button>
@@ -799,7 +818,9 @@ function initAutoGallery(cat) {
 // ==========================================================================
 const setLangButtons = (lang) => {
   $$('.lang-toggle-btn').forEach((btn) => {
-    btn.style.setProperty('opacity', btn.dataset.lang === lang ? '1' : '0.5', 'important');
+    const on = btn.dataset.lang === lang;
+    btn.classList.toggle('is-current', on);
+    btn.setAttribute('aria-pressed', on);
   });
 };
 
@@ -939,7 +960,7 @@ const runIntro = async () => {
   const loader = $('#loader');
   const count = $('#loader-count');
   const bar = $('#loader-bar');
-  const heroVideo = videoOf(panels[0]);
+  const heroVideo = loadVideo(0);
 
   // Counter follows real milestones: fonts, then the first video being playable
   const progress = { v: 0 };
@@ -970,9 +991,12 @@ const runIntro = async () => {
   fontsReady = true;
   splitWithin(document.body);
 
+  fitTicker();
   const heroLines = linesOf(panels[0]);
+  const heroItems = itemsOf(panels[0]);
   const navItems = $$('.nav-intro');
   gsap.set(heroLines, { yPercent: LINE });
+  gsap.set(heroItems, { autoAlpha: 0, y: 24 });
   gsap.set(navItems, { autoAlpha: 0, y: -16 });
   gsap.set('#site-footer', { yPercent: 100 });
   gsap.set('#scroll-track', { autoAlpha: 0 });
@@ -984,6 +1008,8 @@ const runIntro = async () => {
     .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: DUR.slow, ease: 'page' }, 0.35)
     .fromTo(crt.mediaOf(0), { scale: 1.3 }, { scale: 1, duration: 2, ease: 'reveal' }, 0.35)
     .to(heroLines, { yPercent: 0, duration: DUR.slow, ease: 'reveal', stagger: 0.08 }, 0.8)
+    .to(heroItems, { y: 0, duration: 1, ease: 'reveal', stagger: 0.12 }, 1.05)
+    .to(heroItems, { autoAlpha: 1, duration: 0.8, ease: 'fade', stagger: 0.12 }, 1.05)
     .to(navItems, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'reveal', stagger: 0.05 }, 0.95)
     .to('#site-footer', { yPercent: 0, duration: 0.9, ease: 'reveal' }, 0.95)
     .to('#scroll-track', { autoAlpha: 1, duration: DUR.base, ease: 'fade' }, 1.2)
@@ -998,8 +1024,9 @@ const runIntro = async () => {
 // ==========================================================================
 const init = () => {
   // On touch devices open the CV in a new tab instead of forcing a download
-  const cvLink = $('a[data-i18n="footer.curriculum"]');
-  if (cvLink && window.matchMedia('(hover: none) and (pointer: coarse)').matches) cvLink.removeAttribute('download');
+  if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+    $$('a[href$="_CV.pdf"]').forEach((a) => a.removeAttribute('download'));
+  }
 
   gsap.set([...panels.slice(1), ...bgs.slice(1)], { autoAlpha: 0 });
 
